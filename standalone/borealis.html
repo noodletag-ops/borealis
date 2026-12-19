@@ -1817,6 +1817,37 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             from { opacity: 0; transform: scale(0.985) translateY(8px); }
             to { opacity: 1; transform: scale(1) translateY(0); }
         }
+        @keyframes viewInUp {
+            from { opacity: 0; transform: translateY(16px) scale(0.992); filter: blur(5px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        @keyframes viewInDown {
+            from { opacity: 0; transform: translateY(-16px) scale(0.992); filter: blur(5px); }
+            to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+        }
+        @keyframes viewPop {
+            from { opacity: 0.4; transform: scale(0.992); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        @keyframes navPop {
+            0% { transform: scale(0.88); }
+            55% { transform: scale(1.08); }
+            100% { transform: scale(1); }
+        }
+        @keyframes navIconPop {
+            0% { transform: scale(0.8) rotate(-8deg); }
+            60% { transform: scale(1.12) rotate(3deg); }
+            100% { transform: none; }
+        }
+        @keyframes browserTabPop {
+            0% { transform: translateY(3px) scale(0.97); }
+            60% { transform: translateY(-1px) scale(1.02); }
+            100% { transform: none; }
+        }
+        @keyframes frameIn {
+            from { opacity: 0; transform: translateY(10px) scale(0.994); }
+            to { opacity: 1; transform: none; }
+        }
 
         /* ---------- AMBIENT BACKGROUND ---------- */
         #theme-bg {
@@ -1986,7 +2017,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             color: var(--text);
             background: var(--s3);
             box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+            animation: navPop 0.32s var(--ease-out);
         }
+        .nav-item.active svg { animation: navIconPop 0.4s var(--ease-out); }
         .nav-item svg {
             width: 18px;
             height: 18px;
@@ -2118,6 +2151,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             display: none;
             animation: fadeIn 0.38s var(--ease-out);
         }
+        .tab-enter-up { animation: viewInUp 0.36s var(--ease-out) both; }
+        .tab-enter-down { animation: viewInDown 0.36s var(--ease-out) both; }
+        .tab-switch-pop { animation: viewPop 0.3s var(--ease-out) both; }
+        .proxy-frame-item.tab-switch-in { animation: frameIn 0.3s var(--ease-out) both; }
         #settings { padding: 40px clamp(20px, 5vw, 56px) 72px; }
         #account-content {
             display: flex;
@@ -2174,6 +2211,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             color: var(--text);
             background: var(--s2);
             box-shadow: var(--sheen);
+            animation: tabIn 0.28s var(--ease-out), browserTabPop 0.32s var(--ease-out);
         }
         .browser-tab .bt-icon {
             display: flex;
@@ -10643,7 +10681,41 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             } catch(e) {}
         }
 
+        const VIEW_TAB_ORDER = ['home', 'games', 'proxy', 'chat', 'account', 'settings', 'music', 'movies'];
+
+        function animateViewSwitch(prevPage, page) {
+            document.querySelectorAll('.tab-enter-up, .tab-enter-down, .tab-switch-pop').forEach(function (node) {
+                node.classList.remove('tab-enter-up', 'tab-enter-down', 'tab-switch-pop');
+            });
+            if (!prevPage || prevPage === page) return;
+            const el = document.getElementById(page === 'settings' ? 'settings' : page + '-content');
+            if (!el) return;
+            const a = VIEW_TAB_ORDER.indexOf(prevPage);
+            const b = VIEW_TAB_ORDER.indexOf(page);
+            const cls = (a !== -1 && b !== -1 && b < a) ? 'tab-enter-down' : 'tab-enter-up';
+            void el.offsetWidth;
+            el.classList.add(cls);
+        }
+
+        function animateBrowserTabSwitch(tab) {
+            if (!tab) return;
+            if (isExternalUrl(tab.url) && tab.proxy && tab.proxy.frameEl) {
+                const el = tab.proxy.frameEl;
+                el.classList.remove('tab-switch-in');
+                void el.offsetWidth;
+                el.classList.add('tab-switch-in');
+                return;
+            }
+            let page = isInternalUrl(tab.url) ? (tab.url.slice(11).split('/')[0] || 'home') : 'proxy';
+            const el = document.getElementById(page === 'settings' ? 'settings' : page + '-content');
+            if (!el) return;
+            el.classList.remove('tab-enter-up', 'tab-enter-down', 'tab-switch-pop');
+            void el.offsetWidth;
+            el.classList.add('tab-switch-pop');
+        }
+
         function nav(page) {
+            const prevPage = currentPage;
             currentPage = page;
             const zv = document.getElementById('zoneViewer');
             if (zv && zv.style.display === 'flex') closeZone();
@@ -10706,6 +10778,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
             if (page !== 'chat') reportActivity(pageActivities[page] || 'Online');
 
+            animateViewSwitch(prevPage, page);
             browserSyncFromNav(page);
         }
 
@@ -10880,6 +10953,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             }
             browserCurrentId = id;
             displayBrowserTab(tab);
+            if (!old || old.id !== id) animateBrowserTabSwitch(tab);
         }
 
         function closeBrowserTab(id) {
