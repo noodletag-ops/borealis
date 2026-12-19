@@ -1,0 +1,38 @@
+name: Build single file release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - scripts/lite-engine.js
+      - scripts/build-html.mjs
+      - .github/workflows/singlefile-release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Build single HTML file
+        run: node scripts/build-html.mjs
+
+      - name: Create release with single file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp standalone/borealis.html borealis.html
+          tag="single-${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+          gh release create "$tag" borealis.html \
+            --title "Borealis single file $GITHUB_RUN_NUMBER" \
+            --notes "Single-file Borealis built from ${GITHUB_SHA}." \
+            --target "$GITHUB_SHA"
