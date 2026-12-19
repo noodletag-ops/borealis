@@ -33,6 +33,6 @@ jobs:
           cp standalone/borealis.html borealis.html
           tag="single-${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
           gh release create "$tag" borealis.html \
-            --title "Borealis single file $GITHUB_RUN_NUMBER" \
+            --title "Singlefile v$GITHUB_RUN_NUMBER" \
             --notes "Single-file Borealis built from ${GITHUB_SHA}." \
             --target "$GITHUB_SHA"
