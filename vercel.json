@@ -3,6 +3,9 @@
     { "source": "/admin", "destination": "/admin/", "permanent": false }
   ],
   "rewrites": [
+    { "source": "/admin", "destination": "/api/admin" },
+    { "source": "/admin/", "destination": "/api/admin" },
+    { "source": "/admin/index.html", "destination": "/api/admin" },
     { "source": "/api/anime/png", "destination": "https://any-anime-api.vercel.app/v1/anime/png" }
   ],
   "headers": [
