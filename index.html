@@ -1500,6 +1500,7 @@
 
         /* ---------- ACCOUNT / AUTH ---------- */
         .account-card {
+            flex-shrink: 0;
             width: min(760px, 100%);
             overflow: hidden;
             background: var(--s1);
@@ -5488,7 +5489,7 @@
         .toggle-switch.active .toggle-knob { left: 20px; background: #050505; }
 
         /* account and auth */
-        .account-card { background: #050505; border: 1px solid #171717; border-radius: 14px; box-shadow: none; }
+        .account-card { flex-shrink: 0; background: #050505; border: 1px solid #171717; border-radius: 14px; box-shadow: none; }
         .auth-brand { background: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, 0.04), transparent 60%); }
         .auth-orb { color: #050505; background: #f4f4f4; border-radius: 12px; box-shadow: none; }
         .auth-main { background: #030303; }
