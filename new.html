@@ -647,7 +647,7 @@ input[type="color"].color::-webkit-color-swatch { border: 0; border-radius: 5px;
 
 /* ---------- responsive ---------- */
 @media (max-width: 1000px) {
-  .settings-grid { grid-template-columns: 1fr; }
+  .settings-grid { grid-template-columns: minmax(0, 1fr); }
   .set-card.wide-card { grid-column: auto; }
   .quick-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 420px; }
   .feat-card { flex-basis: calc((100% - 12px) / 2); }
@@ -668,8 +668,12 @@ input[type="color"].color::-webkit-color-swatch { border: 0; border-radius: 5px;
   .page { padding: 20px 14px 36px; }
   .card-grid { grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 12px 9px; }
   .media-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 12px 9px; }
-  .player { gap: 8px; padding: 0 9px; height: 52px; bottom: 8px; left: 8px; right: 8px; }
-  .player-info { width: 84px; } #mpVol { display: none; }
+  .player { gap: 6px; padding: 0 9px; height: 52px; bottom: 8px; left: 8px; right: 8px; }
+  .player-art { width: 32px; height: 32px; }
+  .player-info { width: auto; flex: 1 1 70px; min-width: 48px; }
+  .player-controls .ibtn { width: 26px; }
+  .player-progress { min-width: 36px; gap: 0; }
+  #mpCur, #mpDur, #mpVol, #mpMute { display: none; }
   .movie-detail { flex-direction: column; align-items: center; text-align: center; } .movie-detail-actions { justify-content: center; }
   .ttt-board { grid-template-columns: repeat(3, 78px); grid-template-rows: repeat(3, 78px); }
   .chess-board { width: min(400px, calc(100vw - 74px)); }
@@ -1003,15 +1007,15 @@ input[type="color"].color::-webkit-color-swatch { border: 0; border-radius: 5px;
     </div>
     <div id="virtualGamepad" class="vcontrols hidden">
       <div class="vpad-dpad">
-        <div class="vbtn" data-key="ArrowUp" data-code="ArrowUp">▲</div>
-        <div class="vbtn" data-key="ArrowLeft" data-code="ArrowLeft">◀</div>
-        <div class="vbtn" data-key="ArrowRight" data-code="ArrowRight">▶</div>
-        <div class="vbtn" data-key="ArrowDown" data-code="ArrowDown">▼</div>
+        <div class="vbtn" data-key="ArrowUp">▲</div>
+        <div class="vbtn" data-key="ArrowLeft">◀</div>
+        <div class="vbtn" data-key="ArrowRight">▶</div>
+        <div class="vbtn" data-key="ArrowDown">▼</div>
       </div>
-      <div class="vpad-mid"><div class="vbtn" data-key="Tab" data-code="Tab">select</div><div class="vbtn" data-key="Enter" data-code="Enter">start</div></div>
+      <div class="vpad-mid"><div class="vbtn" data-key="Tab">select</div><div class="vbtn" data-key="Enter">start</div></div>
       <div class="vpad-abxy">
-        <div class="vbtn" data-key="y" data-code="KeyY">Y</div><div class="vbtn" data-key="x" data-code="KeyX">X</div>
-        <div class="vbtn" data-key="b" data-code="KeyB">B</div><div class="vbtn" data-key="a" data-code="KeyA">A</div>
+        <div class="vbtn" data-key="y">Y</div><div class="vbtn" data-key="x">X</div>
+        <div class="vbtn" data-key="z">B</div><div class="vbtn" data-key=" ">A</div>
       </div>
     </div>
     <div id="virtualKeyboard" class="vkeyboard hidden"></div>
@@ -1865,7 +1869,6 @@ function loadBackground() { applyBackground(lsJson('borealis_bg', {}), false); }
 function saveBgFromInputs() {
   applyBackground({ url: $('#setBgUrl').value, color: $('#setBgColor').value, blur: $('#setBlur').value, brightness: $('#setBright').value }, true);
 }
-function getClockFmtFromUI() { return $('#setClock') ? $('#setClock').value : getClockFormat(); }
 function applyClockFormat(fmt, save = true) {
   if (!['24h-s', '24h', '12h-s', '12h', 'off'].includes(fmt)) fmt = '24h-s';
   const sel = $('#setClock'); if (sel) sel.value = fmt;
@@ -2576,7 +2579,7 @@ let chatStaffPromise = null, chatRoles = {}, chatRolesAt = 0, chatRolesPromise =
 const chat = {
   bound: false, inited: false, msgs: [], older: [], hasMore: true, oldestId: null, maxId: 0, poll: null, loading: false, loadingOlder: false,
   reply: null, sending: false, typing: {}, typingChannel: null, lastTyping: 0, typingSent: false, unread: 0, firstNewId: null, msgsSig: '',
-  initialLoaded: false, connected: false, editingId: null, reported: new Set(), notifyStarted: false, notifyId: Number(lsGet('borealis_chat_notify_id', '0')) || 0,
+  initialLoaded: false, editingId: null, reported: new Set(), notifyStarted: false, notifyId: Number(lsGet('borealis_chat_notify_id', '0')) || 0,
   notifyTimer: null, avatars: {}, avatarsLoaded: false, backfilledAvatar: '', toastTimer: null
 };
 const CHAT_COLS = 'id, user_id, username, avatar_url, content, created_at, reply_to, reply_author, reply_content, channel';
@@ -2753,7 +2756,7 @@ async function fetchMessages(initial) {
     const newOnes = !wasInitial && chat.maxId ? latest.filter(m => m.id > chat.maxId) : [];
     chat.msgs = [...chat.older, ...latest];
     if (latest.length) { chat.maxId = Math.max(chat.maxId || 0, latest[latest.length - 1].id); chat.oldestId = chat.msgs[0].id; }
-    chat.connected = true; hideChatError();
+    hideChatError();
     const sig = JSON.stringify(chat.msgs.map(m => [m.id, m.content, m.avatar_url, m.username, m.reply_to, m.reply_content]));
     const changed = sig !== chat.msgsSig || wasInitial;
     if (!wasInitial) handleNewMessages(newOnes, near);
@@ -2968,7 +2971,6 @@ async function chatNotifyTick() {
   } catch {}
 }
 function startChatNotify() { if (chat.notifyStarted) return; chat.notifyStarted = true; setTimeout(() => { chatNotifyTick(); chat.notifyTimer = setInterval(chatNotifyTick, 12000); }, 5000); }
-function chatModalHtml(inner) { return inner; }
 function openChatModal(inner) { const box = $('#chatModalBox'); box.innerHTML = inner; $('#chatModal').classList.remove('hidden'); }
 function closeChatModal() { $('#chatModal').classList.add('hidden'); $('#chatModalBox').innerHTML = ''; }
 function modalFrame(title, body, foot) { return '<div class="modal-head"><h3>' + esc(title) + '</h3><button class="ibtn small" data-close-modal>✕</button></div><div class="modal-body">' + body + '</div><div class="modal-foot">' + foot + '</div>'; }
@@ -3075,7 +3077,6 @@ function chatBindOnce() {
   $('#chatMessages').addEventListener('click', onChatMessagesClick);
   $('#chatMessages').addEventListener('keydown', onChatEditKey);
   $('#chatMembersList').addEventListener('click', e => { const it = e.target.closest('.member-item'); if (!it) return; const u = presence.users.find(x => x.user_id === it.dataset.uid); if (u) { if (presence.popupUid === u.user_id) closeUserPopup(); else showUserPopup(u, it); } });
-  $('#chatModal').addEventListener('click', e => { if (e.target.id === 'chatModal' || e.target.closest('[data-close-modal]')) closeChatModal(); });
   $('#ctClose').onclick = e => { e.stopPropagation(); hideChatToast(); };
   $('#chatToast').onclick = () => { hideChatToast(); browserNavigate('borealis://chat'); setTimeout(scrollChatToBottom, 200); };
   document.addEventListener('click', e => { const p = $('#userPopup'); if (p && !p.classList.contains('hidden') && !p.contains(e.target) && !e.target.closest('.member-item')) closeUserPopup(); });
@@ -3334,8 +3335,7 @@ function logPlayHistory(file) {
 }
 
 /* ===== game viewer ===== */
-const ZONE_BASE_HTML = '';
-const zone = { mode: null, game: null, key: '', token: 0, html: null, name: '', fps: 0, vgState: lsGet('borealis_virtual_gamepad', 'off') || 'off', vgBound: false, speed: parseFloat(lsGet('borealis_game_speed', '1')) || 1, volume: (() => { const v = parseFloat(lsGet('borealis_game_volume', '1')); return isNaN(v) ? 1 : v; })(), msgBound: false };
+const zone = { mode: null, game: null, key: '', token: 0, html: null, name: '', fps: 0, vgState: lsGet('borealis_virtual_gamepad', 'off') || 'off', speed: parseFloat(lsGet('borealis_game_speed', '1')) || 1, volume: (() => { const v = parseFloat(lsGet('borealis_game_volume', '1')); return isNaN(v) ? 1 : v; })(), msgBound: false };
 let zoneFrame = null;
 const GAME_CONTROL = function () {
   var speed = 1, volume = 1, paused = false, nativeRaf = window.requestAnimationFrame.bind(window), nativeNow = performance.now.bind(performance);
@@ -3487,27 +3487,30 @@ const VK_ROWS = [
   [['Shift', 'ShiftLeft', 16, 'wide'], ['z', 'KeyZ', 90], ['x', 'KeyX', 88], ['c', 'KeyC', 67], ['v', 'KeyV', 86], ['b', 'KeyB', 66], ['n', 'KeyN', 78], ['m', 'KeyM', 77], [',', 'Comma', 188], ['.', 'Period', 190], ['/', 'Slash', 191], ['Shift', 'ShiftRight', 16, 'wide']],
   [['Ctrl', 'ControlLeft', 17, 'wide'], ['Alt', 'AltLeft', 18, 'wide'], ['Space', 'Space', 32, 'space'], ['Alt', 'AltRight', 18, 'wide'], ['Ctrl', 'ControlRight', 17, 'wide'], ['←', 'ArrowLeft', 37], ['↑', 'ArrowUp', 38], ['↓', 'ArrowDown', 40], ['→', 'ArrowRight', 39]]
 ];
+const VK_KEY_ALIAS = { Space: ' ', Esc: 'Escape', Caps: 'CapsLock', Ctrl: 'Control', '←': 'ArrowLeft', '↑': 'ArrowUp', '↓': 'ArrowDown', '→': 'ArrowRight' };
+const VG_CODES = { ArrowUp: 'ArrowUp', ArrowDown: 'ArrowDown', ArrowLeft: 'ArrowLeft', ArrowRight: 'ArrowRight', ' ': 'Space', Enter: 'Enter', Tab: 'Tab', Shift: 'ShiftLeft', Control: 'ControlLeft', Alt: 'AltLeft', Escape: 'Escape', Backspace: 'Backspace', CapsLock: 'CapsLock', '-': 'Minus', '=': 'Equal', '[': 'BracketLeft', ']': 'BracketRight', '\\': 'Backslash', ';': 'Semicolon', "'": 'Quote', ',': 'Comma', '.': 'Period', '/': 'Slash', '`': 'Backquote' };
+const VG_KEYS = { ArrowUp: 38, ArrowDown: 40, ArrowLeft: 37, ArrowRight: 39, ' ': 32, Enter: 13, Tab: 9, Shift: 16, Control: 17, Alt: 18, Escape: 27, Backspace: 8, CapsLock: 20, '-': 189, '=': 187, '[': 219, ']': 221, '\\': 220, ';': 186, "'": 222, ',': 188, '.': 190, '/': 191, '`': 192 };
 function buildVirtualKeyboard() {
   const kb = $('#virtualKeyboard'); if (!kb || kb.childElementCount) return;
-  kb.innerHTML = VK_ROWS.map(row => '<div class="vk-row">' + row.map(k => '<div class="vbtn' + (k[3] ? ' ' + k[3] : '') + '" data-key="' + esc(k[0]) + '" data-code="' + esc(k[1]) + '" data-kc="' + k[2] + '">' + esc(k[0]) + '</div>').join('') + '</div>').join('');
+  kb.innerHTML = VK_ROWS.map(row => '<div class="vk-row">' + row.map(k => '<div class="vbtn' + (k[3] ? ' ' + k[3] : '') + '" data-key="' + esc(VK_KEY_ALIAS[k[0]] || k[0]) + '">' + esc(k[0]) + '</div>').join('') + '</div>').join('');
 }
-function vgSendKey(down, key, code, kc) {
-  const frame = zone.mode === 'game' ? zoneFrame : null; if (!frame) return;
-  const doc = frame.contentDocument, win = frame.contentWindow; if (!doc) return;
-  try {
-    const canvas = doc.querySelector('canvas');
-    if (down && canvas && doc.activeElement !== canvas) { try { canvas.focus(); } catch {} }
-  } catch {}
-  const target = doc.activeElement && doc.activeElement !== doc.body ? doc.activeElement : (doc.querySelector('canvas') || doc.body || doc);
-  const init = { key, code, keyCode: kc, which: kc, bubbles: true, cancelable: true };
+function vgSendKey(down, rawKey) {
+  const frame = zone.mode === 'game' ? zoneFrame : null; if (!frame || !frame.contentDocument) return;
+  const doc = frame.contentDocument, win = frame.contentWindow; if (!win) return;
+  const key = VK_KEY_ALIAS[rawKey] || rawKey;
+  const code = VG_CODES[key] || (/^[0-9]$/.test(key) ? 'Digit' + key : 'Key' + String(key).toUpperCase());
+  const kc = VG_KEYS[key] || String(key).toUpperCase().charCodeAt(0);
+  const canvas = doc.querySelector('canvas');
+  const target = doc.activeElement && doc.activeElement !== doc.body && doc.activeElement !== doc.documentElement ? doc.activeElement : (canvas || doc.body || doc);
+  const base = { key, code, bubbles: true, cancelable: true };
   const fire = (type, extra) => {
-    let ev; try { ev = new KeyboardEvent(type, Object.assign({}, init, extra || {})); } catch { ev = doc.createEvent('Event'); ev.initEvent(type, true, true); }
-    try { Object.defineProperty(ev, 'keyCode', { get: () => kc }); Object.defineProperty(ev, 'which', { get: () => kc }); } catch {}
+    let ev; try { ev = new win.KeyboardEvent(type, Object.assign({}, base, extra || {})); } catch { ev = doc.createEvent('Event'); ev.initEvent(type, true, true); }
+    try { Object.defineProperty(ev, 'keyCode', { get: () => kc }); Object.defineProperty(ev, 'which', { get: () => kc }); if (extra && extra.charCode) Object.defineProperty(ev, 'charCode', { get: () => extra.charCode }); } catch {}
     try { target.dispatchEvent(ev); } catch {}
-    if (win) { try { if (type === 'keydown' || type === 'keyup') win.dispatchEvent(new win.KeyboardEvent(type, Object.assign({}, init, extra || {}))); } catch {} }
   };
   fire(down ? 'keydown' : 'keyup');
-  if (down && key.length === 1) fire('keypress', { charCode: key.charCodeAt(0) });
+  if (down && key.length === 1 && key !== ' ') fire('keypress', { charCode: kc });
+  if (down && canvas && doc.activeElement !== canvas) { try { canvas.focus(); } catch {} }
 }
 function bindZoneOnce() {
   if (zone.msgBound) return; zone.msgBound = true;
@@ -3527,19 +3530,19 @@ function bindZoneOnce() {
   const vgDown = e => {
     const b = e.target.closest('.vbtn'); if (!b) return; e.preventDefault();
     b.classList.add('pressed');
-    vgSendKey(true, b.dataset.key, b.dataset.code, Number(b.dataset.kc) || 0);
+    vgSendKey(true, b.dataset.key);
   };
   const vgUp = e => {
     const b = e.target.closest('.vbtn'); if (!b) return; e.preventDefault();
     b.classList.remove('pressed');
-    vgSendKey(false, b.dataset.key, b.dataset.code, Number(b.dataset.kc) || 0);
+    vgSendKey(false, b.dataset.key);
   };
   const pad = $('#virtualGamepad'), kb = $('#virtualKeyboard');
   [pad, kb].forEach(el => {
     el.addEventListener('pointerdown', vgDown);
     el.addEventListener('pointerup', vgUp);
     el.addEventListener('pointercancel', vgUp);
-    el.addEventListener('pointerleave', e => { const b = e.target.closest('.vbtn'); if (b && b.classList.contains('pressed')) { b.classList.remove('pressed'); vgSendKey(false, b.dataset.key, b.dataset.code, Number(b.dataset.kc) || 0); } });
+    el.addEventListener('pointerleave', e => { const b = e.target.closest('.vbtn'); if (b && b.classList.contains('pressed')) { b.classList.remove('pressed'); vgSendKey(false, b.dataset.key); } });
   });
 }
 
@@ -3943,7 +3946,7 @@ const MUSIC_ICONS = {
   vol: '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
   mute: '<svg viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>'
 };
-const music = { bound: false, inited: false, provider: 0, tab: 'home', libTab: 'liked', likes: lsJson('borealis_music_likes', []) || [], history: lsJson('borealis_music_history', []) || [], trending: [], trendingLoaded: false, trendingLoading: false, results: [], current: null, audio: null, graph: null, analizer: null, source: null, ctx: null, playing: false, muted: false, volume: 0.8, raf: 0, retry: 0, retryLock: false, searchSeq: 0, searchTimer: null };
+const music = { bound: false, provider: 0, tab: 'home', libTab: 'liked', likes: lsJson('borealis_music_likes', []) || [], history: lsJson('borealis_music_history', []) || [], trending: [], trendingLoaded: false, trendingLoading: false, results: [], current: null, audio: null, analizer: null, source: null, ctx: null, playing: false, muted: false, volume: 0.8, raf: 0, retry: 0, retryLock: false, searchSeq: 0, searchTimer: null };
 function normalizeTrack(t) {
   if (!t) return null;
   const art = typeof t.artwork === 'string' ? t.artwork : (t.artwork && (t.artwork['480x480'] || t.artwork['1000x1000'] || t.artwork['150x150'] || t.artwork['60x60'])) || t.cover || '';
@@ -4048,7 +4051,7 @@ function ensureMusicAudio() {
   const a = new Audio(); a.crossOrigin = 'anonymous'; a.preload = 'auto'; a.volume = music.volume;
   a.addEventListener('play', () => { music.playing = true; updatePlayerUI(); startViz(); });
   a.addEventListener('pause', () => { music.playing = false; updatePlayerUI(); stopViz(); });
-  a.addEventListener('ended', () => { music.playing = false; updatePlayerUI(); stopViz(); });
+  a.addEventListener('ended', () => { if (music.current) restartCurrent(); else { music.playing = false; updatePlayerUI(); stopViz(); } });
   a.addEventListener('timeupdate', () => { if (a.duration && isFinite(a.duration)) { $('#mpFill').style.width = (a.currentTime / a.duration * 100) + '%'; $('#mpCur').textContent = fmtTime(a.currentTime * 1000); $('#mpDur').textContent = fmtTime(a.duration * 1000); } });
   a.addEventListener('loadedmetadata', () => { $('#mpDur').textContent = fmtTime((a.duration || 0) * 1000); });
   a.addEventListener('error', () => musicRetry());
@@ -4133,7 +4136,7 @@ function bindMusicOnce() {
   $('#mpBar').addEventListener('click', e => { const a = music.audio; if (!a || !isFinite(a.duration)) return; const r = e.currentTarget.getBoundingClientRect(); a.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * a.duration; });
 }
 function initMusic() {
-  bindMusicOnce(); music.inited = true; updatePlayerUI(); renderMusicHome();
+  bindMusicOnce(); updatePlayerUI(); renderMusicHome();
   if (!music.trendingLoaded) loadMusicTrending();
   if (music.tab === 'library') renderMusicLibrary(); if (music.tab === 'search') renderMusicResults();
 }
@@ -4142,7 +4145,7 @@ function initMusic() {
 const MOVIE_API = 'https://imdb.iamidiotareyoutoo.com';
 const MOVIE_EMBED_DEFAULT = 'https://apiplayer.ru/embed/movie/{id}';
 const MOVIE_TRENDING_IDS = ['tt0111161','tt0068646','tt0071562','tt0468569','tt0050083','tt0108052','tt0167260','tt0110912','tt0120737','tt0060196','tt0137523','tt0109830','tt0080684','tt0133093','tt0099685','tt0073486','tt0114369','tt0047478','tt0038650','tt0102926','tt0317248','tt0118799','tt0120815','tt0245429','tt0816692','tt0120689','tt0103064','tt0088763','tt0078748','tt0027977','tt0253474','tt0407887','tt0172495','tt0482571','tt0209144','tt0110413','tt0032553','tt0075314','tt0095327','tt0117951','tt0167261','tt0180093','tt0435761','tt0057012','tt0081505','tt0107290','tt0119217','tt0208092','tt0090605','tt0082971','tt0047396','tt0119698','tt0361748','tt0114709','tt6751668','tt1049413','tt0910970','tt2380307','tt0110357','tt0126029'];
-const movies = { bound: false, inited: false, tab: 'home', favs: (lsJson('borealis_movie_favs', []) || []).map(normalizeMovie).filter(Boolean), history: (lsJson('borealis_movie_history', []) || []).map(normalizeMovie).filter(Boolean), trending: [], trendingLoaded: false, trendingLoading: false, results: [], seq: 0, detail: null, searchFailed: false };
+const movies = { bound: false, tab: 'home', favs: (lsJson('borealis_movie_favs', []) || []).map(normalizeMovie).filter(Boolean), history: (lsJson('borealis_movie_history', []) || []).map(normalizeMovie).filter(Boolean), trending: [], trendingLoaded: false, trendingLoading: false, results: [], seq: 0, detail: null };
 function normalizeMovie(m) {
   if (!m) return null;
   const id = m['#IMDB_ID'] || m.id; if (!id) return null;
@@ -4199,9 +4202,9 @@ async function loadMovieTrending(force) {
 }
 async function movieSearch(q) {
   q = String(q || '').trim(); const status = $('#mvSearchStatus'); if (!q) { status.textContent = ''; movies.results = []; renderMoviesResults(); return; }
-  const seq = ++movies.seq; status.textContent = 'searching…'; movies.searchFailed = false;
+  const seq = ++movies.seq; status.textContent = 'searching…';
   try { const list = await imdbSearch(q); if (seq !== movies.seq) return; movies.results = list; status.textContent = list.length ? list.length + ' result' + (list.length === 1 ? '' : 's') + ' for “' + q + '”' : 'No results for “' + q + '”.'; renderMoviesResults(); }
-  catch { if (seq !== movies.seq) return; status.textContent = 'Search failed. Try again.'; movies.searchFailed = true; movies.results = []; renderMoviesResults(); }
+  catch { if (seq !== movies.seq) return; status.textContent = 'Search failed. Try again.'; movies.results = []; renderMoviesResults(); }
 }
 function closeMovieDetail() { $('#movieDetail').classList.add('hidden'); movies.detail = null; }
 function updateMovieDetailFav() { const b = $('#mdFav'); if (!b || !movies.detail) return; const on = movies.favs.some(x => x.id === movies.detail.id); b.textContent = on ? '♥ favourited' : '♡ favourite'; b.classList.toggle('active', on); }
@@ -4224,8 +4227,8 @@ async function openMovieDetail(item) {
 }
 function movieEmbedUrl(m) {
   const tpl = lsGet('borealis_movie_embed', MOVIE_EMBED_DEFAULT) || MOVIE_EMBED_DEFAULT;
-  const num = String(m.id).replace(/^tt/i, '');
-  return tpl.replace(/\{id\}/g, num).replace(/\{num\}/g, num);
+  const id = String(m.id), num = id.replace(/^tt/i, '');
+  return tpl.replace(/\{id\}/g, id).replace(/\{num\}/g, num);
 }
 function movieWatch(m) {
   if (!m || !m.id) return;
@@ -4248,7 +4251,7 @@ function bindMoviesOnce() {
   $('#movieDetail').addEventListener('click', e => { if (e.target.id === 'movieDetail' || e.target.closest('[data-close]')) closeMovieDetail(); });
 }
 function initMovies() {
-  bindMoviesOnce(); movies.inited = true; renderMoviesAll();
+  bindMoviesOnce(); renderMoviesAll();
   if (!movies.trendingLoaded) loadMovieTrending();
   if (movies.tab === 'library') renderMoviesLibrary(); if (movies.tab === 'search') renderMoviesResults();
 }
@@ -4385,6 +4388,8 @@ function bindBootEvents() {
   $('#reloadBtn').onclick = reloadCurrent; $('#homeBtn').onclick = () => browserNavigate('borealis://home');
   $('#adblockBtn').onclick = () => setAdblock(!adBlockEnabled);
   $('#savePageBtn').onclick = downloadPage;
+  $('#chatModal').addEventListener('click', e => { if (e.target.id === 'chatModal' || e.target.closest('[data-close-modal]')) closeChatModal(); });
+  $('#palette').addEventListener('click', closePalette);
   $('#mpRooms').addEventListener('click', e => { if (e.target.id === 'mpRooms') { mpStopRoomsPoll(); $('#mpRooms').classList.add('hidden'); } });
 
   $$('.auth-tabs .seg').forEach(b => b.addEventListener('click', () => setAuthMode(b.dataset.auth)));
