@@ -1956,6 +1956,66 @@
         .chat-messages,
         .chat-footer { position: relative; z-index: 1; }
 
+        /* channel list */
+        .chat-channels {
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            width: 190px;
+            min-height: 0;
+            overflow: hidden;
+            background: #050505;
+            border-right: 1px solid #1c1c1c;
+        }
+        .chat-channels-header {
+            display: flex;
+            align-items: center;
+            flex-shrink: 0;
+            height: 56px;
+            padding: 0 18px;
+            color: #8f8f8f;
+            font-size: 10.5px;
+            font-weight: 600;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+            box-shadow: inset 0 -1px 0 #1c1c1c;
+        }
+        .chat-channels-list {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+            gap: 2px;
+            min-height: 0;
+            padding: 10px 10px 12px;
+            overflow-y: auto;
+            scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+        }
+        .chat-channel-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            height: 34px;
+            padding: 0 10px;
+            color: #9a9a9a;
+            font: inherit;
+            font-size: 13.5px;
+            font-weight: 500;
+            line-height: 1;
+            text-align: left;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: color 0.14s var(--ease), background 0.14s var(--ease);
+        }
+        .chat-channel-btn:hover { color: #f5f5f5; background: rgba(255, 255, 255, 0.055); }
+        .chat-channel-btn.active { color: #ffffff; background: rgba(255, 255, 255, 0.09); }
+        .chat-channel-btn:focus-visible { outline: 2px solid #737373; outline-offset: 1px; }
+        .chat-channel-btn svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.8; }
+        .chat-channel-btn.active svg { opacity: 1; }
+        .chat-channel-btn span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
         /* header */
         .chat-channel-header {
             display: flex;
@@ -1983,6 +2043,7 @@
             border: 1px solid #262626;
             border-radius: 8px;
         }
+        .chat-channel-hash svg { display: block; width: 17px; height: 17px; }
         .chat-channel-title { display: flex; flex-direction: row; align-items: baseline; gap: 10px; min-width: 0; line-height: 1.2; }
         .chat-channel-title > span:first-child {
             color: #ffffff;
@@ -2151,7 +2212,7 @@
             animation: chatMsgIn 0.22s var(--ease-out);
             transition: background 0.14s var(--ease);
         }
-        .chat-msg:hover { background: rgba(255, 255, 255, 0.04); }
+        .chat-msg:hover, .chat-msg.is-actions-open { background: rgba(255, 255, 255, 0.04); }
         .chat-msg + .chat-msg { margin-top: 1px; }
         .chat-msg.is-cont { padding-top: 1px; }
         .chat-msg.is-cont .chat-msg-avatar { visibility: hidden; }
@@ -2269,43 +2330,45 @@
         }
         .chat-msg-actions {
             position: absolute;
-            top: 6px;
-            right: 18px;
+            top: -10px;
+            right: 6px;
             z-index: 2;
             display: flex;
-            gap: 2px;
-            padding: 3px;
-            background: #0a0a0a;
+            gap: 1px;
+            padding: 2px;
+            background: #0c0c0d;
             border: 1px solid #2a2a2a;
-            border-radius: 8px;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.85);
+            border-radius: 7px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
             opacity: 0;
             pointer-events: none;
-            transform: translateY(-3px);
-            transition: opacity 0.14s var(--ease), transform 0.14s var(--ease);
+            transition: opacity 0.14s var(--ease);
         }
         .chat-msg:hover .chat-msg-actions,
+        .chat-msg.is-actions-open .chat-msg-actions,
         .chat-msg-actions:focus-within,
-        .chat-msg.is-editing .chat-msg-actions { opacity: 1; pointer-events: auto; transform: translateY(0); }
+        .chat-msg.is-editing .chat-msg-actions { opacity: 1; pointer-events: auto; }
         .chat-msg-action {
-            display: flex;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 26px;
-            height: 26px;
-            padding: 0;
+            height: 22px;
+            padding: 0 6px;
             color: #9a9a9a;
+            font: inherit;
+            font-size: 10px;
+            line-height: 1;
+            white-space: nowrap;
             background: transparent;
             border: none;
-            border-radius: 6px;
+            border-radius: 5px;
             cursor: pointer;
             transition: color 0.14s, background 0.14s;
         }
-        .chat-msg-action:hover { color: #fff; background: #1f1f1f; }
+        .chat-msg-action:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
         .chat-msg-action.danger:hover { color: #ff9a9a; background: rgba(255, 120, 120, 0.1); }
-        .chat-msg-action:disabled { opacity: 0.3; cursor: not-allowed; }
+        .chat-msg-action:disabled { opacity: 0.35; cursor: not-allowed; }
         .chat-msg-action.copied { color: #ffffff; }
-        .chat-msg-action svg { width: 14px; height: 14px; }
         .chat-msg-edit { display: flex; flex-direction: column; gap: 6px; margin-top: 5px; }
         .chat-msg-edit-input {
             width: 100%;
@@ -2406,6 +2469,40 @@
             transition: background 0.18s var(--ease);
         }
         .chat-login-prompt .auth-submit:hover { background: #e2e2e2; }
+        .chat-channel-notice {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 16px 16px;
+            padding: 11px 12px 11px 14px;
+            color: var(--dc-text-2);
+            font-size: 13px;
+            line-height: 1.45;
+            text-align: left;
+            background: #0a0a0a;
+            border: 1px solid #262626;
+            border-radius: 12px;
+        }
+        .chat-channel-notice[hidden] { display: none; }
+        .chat-channel-notice-icon { display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 26px; height: 26px; color: #d4d4d4; }
+        .chat-channel-notice-icon svg { width: 17px; height: 17px; }
+        .chat-channel-notice-body { flex: 1; min-width: 0; }
+        .chat-channel-notice-title { color: #ffffff; font-weight: 600; }
+        .chat-channel-notice-text { margin-top: 1px; color: #9a9a9a; font-size: 12px; }
+        .chat-channel-notice-login {
+            flex-shrink: 0;
+            height: 32px;
+            padding: 0 14px;
+            color: #000000;
+            font-size: 12.5px;
+            font-weight: 600;
+            background: #f5f5f5;
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+        }
+        .chat-channel-notice-login:hover { background: #e2e2e2; }
+        .chat-channel-notice-login[hidden] { display: none; }
 
         /* footer: composer + jump pill that floats just above it */
         .chat-footer {
@@ -5143,6 +5240,7 @@
             .games-featured-wrapper { margin-bottom: 26px; }
             #gamesContainer { grid-template-columns: repeat(auto-fill, minmax(min(100%, 152px), 1fr)); }
             .games-loading { grid-template-columns: repeat(auto-fill, minmax(152px, 1fr)); }
+            .chat-channels { width: 172px; }
             .chat-members { display: none; }
             .auth-brand { display: none; }
             .auth-card { min-height: 0; }
@@ -5231,7 +5329,32 @@
                 background: #000000;
                 box-shadow: none;
             }
-            .chat-main { border-radius: 0; }
+            .chat-container { flex-direction: row; }
+            .chat-channels {
+                width: 162px;
+                min-height: 0;
+                border-right: 1px solid #1c1c1c;
+                border-bottom: none;
+            }
+            .chat-channels-header {
+                height: 54px;
+                padding: 0 12px;
+                font-size: 10px;
+            }
+            .chat-channels-list {
+                gap: 2px;
+                padding: 8px 8px 10px;
+                overflow-x: hidden;
+                overflow-y: auto;
+            }
+            .chat-channel-btn {
+                width: 100%;
+                height: 32px;
+                padding: 0 9px;
+                gap: 7px;
+                font-size: 13px;
+            }
+            .chat-main { flex: 1 1 0; min-height: 0; min-width: 0; border-radius: 0; }
             .chat-channel-header { height: 54px; padding: 0 14px; gap: 10px; }
             .chat-channel-meta { padding: 4px 9px; gap: 6px; font-size: 11px; }
             .chat-channel-hash { width: 30px; height: 30px; font-size: 16px; border-radius: 9px; }
@@ -5242,11 +5365,12 @@
             .chat-msg { margin: 0; padding: 5px 14px; gap: 10px; }
             .chat-msg-avatar { width: 34px; height: 34px; font-size: 14px; }
             .chat-msg-hover-time { display: none; }
-            .chat-msg-actions { top: 4px; right: 10px; padding: 2px; }
-            .chat-msg-action { width: 27px; height: 27px; }
+            .chat-msg-actions { top: -10px; right: 8px; padding: 2px; }
+            .chat-msg-action { height: 22px; padding: 0 6px; }
             .chat-input-area { padding: 2px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
             .chat-input { font-size: 16px; }
             .chat-login-prompt { margin: 0 12px 12px; padding: 10px 12px; flex-wrap: wrap; justify-content: center; text-align: center; }
+            .chat-channel-notice { margin: 0 12px 12px; padding: 10px 12px; }
             .music-header, .movies-header { padding: 10px 12px 0; }
             .music-tab, .movies-tab { padding: 9px 14px; }
             .music-player-bar { right: 8px; bottom: 8px; left: 8px; height: auto; min-height: 68px; flex-wrap: wrap; padding: 10px 12px; }
@@ -5278,6 +5402,10 @@
             .vk-arrows { width: 100%; justify-content: flex-end; margin-top: 4px; }
         }
         @media (max-width: 480px) {
+            .chat-channels { width: 148px; }
+            .chat-channels-header { padding: 0 10px; }
+            .chat-channels-list { padding: 8px 6px 10px; }
+            .chat-channel-btn { padding: 0 7px; gap: 6px; font-size: 12.5px; }
             .browser-tab { min-width: 84px; }
             .browser-tab .bt-close { display: none; }
             #home-content { padding: 20px 14px; }
@@ -5303,9 +5431,9 @@
         @media (hover: none) {
             .games-heart-btn { opacity: 1; }
             .games-heart-btn { width: 32px; height: 32px; border-radius: 8px; }
-            .chat-msg-actions { opacity: 0; pointer-events: none; transform: translateY(-3px) scale(0.98); }
+            .chat-msg-actions { opacity: 0; pointer-events: none; }
             .chat-msg.is-actions-open .chat-msg-actions,
-            .chat-msg-actions:focus-within { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+            .chat-msg-actions:focus-within { opacity: 1; pointer-events: auto; }
         }
         /* Short screens (landscape phones) get the calm centre too. */
         @media (max-height: 560px) {
@@ -5754,9 +5882,13 @@
 
         <section id="chat-content" class="view-section" style="display: none;">
             <div class="chat-container">
+                <aside class="chat-channels" id="chatChannels" aria-label="Channels">
+                    <div class="chat-channels-header"><span>Channels</span></div>
+                    <div class="chat-channels-list" id="chatChannelsList"></div>
+                </aside>
                 <div class="chat-main">
                     <div class="chat-channel-header">
-                        <span class="chat-channel-hash">#</span>
+                        <span class="chat-channel-hash" id="chatChannelIcon" aria-hidden="true">#</span>
                         <div class="chat-channel-title">
                             <span id="chatChannelName">general</span>
                         </div>
@@ -5780,6 +5912,14 @@
                         <div class="chat-login-prompt" id="chatLoginPrompt" style="display: none;">
                             <p>Log in to chat</p>
                             <button class="auth-submit" onclick="nav('account')">Log in</button>
+                        </div>
+                        <div class="chat-channel-notice" id="chatChannelNotice" hidden>
+                            <span class="chat-channel-notice-icon" id="chatChannelNoticeIcon" aria-hidden="true"></span>
+                            <div class="chat-channel-notice-body">
+                                <div class="chat-channel-notice-title" id="chatChannelNoticeTitle">Admins only</div>
+                                <div class="chat-channel-notice-text" id="chatChannelNoticeText"></div>
+                            </div>
+                            <button type="button" class="chat-channel-notice-login" id="chatChannelNoticeLogin" onclick="nav('account')" hidden>Log in</button>
                         </div>
                         <div class="chat-input-area" id="chatInputArea" style="display: block;">
                             <div class="chat-mod-banner" id="chatModBanner" hidden>
@@ -6208,8 +6348,17 @@
 
         // --- CHAT ---
         let chatPollTimer = null;
+        var CHAT_CHANNELS = [
+            { id: 'announcements', name: 'announcements', icon: 'bullhorn', adminOnly: true },
+            { id: 'general', name: 'general', icon: 'hash', adminOnly: false },
+            { id: 'gaming', name: 'gaming', icon: 'hash', adminOnly: false }
+        ];
+        var CHAT_BULLHORN_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"></path><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"></path></svg>';
+        var CHAT_HASH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="9" x2="20" y2="9"></line><line x1="4" y1="15" x2="20" y2="15"></line><line x1="10" y1="3" x2="8" y2="21"></line><line x1="16" y1="3" x2="14" y2="21"></line></svg>';
         let chatActiveChannel = 'general';
-        let chatLastIds = { general: 0 };
+        let chatLastIds = { general: 0, announcements: 0, gaming: 0 };
+        var chatPendingChannel = null;
+        var chatToastChannel = null;
         var chatExtraMessages = [];
         var chatWindowMessages = [];
         var chatWindowMinId = 0;
@@ -6282,7 +6431,7 @@
             chatModalClose();
             var btns = document.querySelectorAll('#chatMessages .chat-msg-staff-btn');
             for (var i = 0; i < btns.length; i++) btns[i].remove();
-            chatUpdateMuteUi();
+            chatUpdateComposerGate();
         }
 
         function ensureChatStaff(force) {
@@ -6536,7 +6685,7 @@
         }
 
         function chatApplyStaffUi() {
-            chatUpdateMuteUi();
+            chatUpdateComposerGate();
             if (chatIsAdmin) return;
             var btns = document.querySelectorAll('#chatMessages .chat-msg-staff-delete');
             var noLeft = !chatCanModerate || chatDeletesRemaining <= 0;
@@ -6547,9 +6696,10 @@
             }
         }
 
-        function initChat() {
-            chatActiveChannel = 'general';
-            chatLastIds = { general: 0 };
+        function initChat(channel) {
+            chatActiveChannel = chatChannelInfo(chatPendingChannel || channel || 'general').id;
+            chatPendingChannel = null;
+            chatLastIds = { general: 0, announcements: 0, gaming: 0 };
             chatExtraMessages = [];
             chatWindowMessages = [];
             chatWindowMinId = 0;
@@ -6561,31 +6711,14 @@
             chatClearUnread();
             chatClearReply();
             var container = document.getElementById('chatMessages');
-            var inputArea = document.getElementById('chatInputArea');
-            var loginPrompt = document.getElementById('chatLoginPrompt');
-            var input = document.getElementById('chatInput');
-            var account = getCachedAccount();
 
             container.innerHTML = '<div class="chat-connecting"><div class="spinner"></div></div>';
-            loginPrompt.style.display = 'none';
-            updateChatChannelHeader('general');
-
-            if (account && account.userId) {
-                loginPrompt.style.display = 'none';
-                inputArea.style.display = 'block';
-                input.disabled = false;
-                updateChatInputPlaceholder();
-            } else {
-                // Login required to chat — guests can read only
-                loginPrompt.style.display = 'flex';
-                inputArea.style.display = 'none';
-                input.disabled = true;
-            }
+            chatUpdateChannelUi();
+            chatUpdateComposerGate();
             fetchChatMessages(true);
             startChatPolling();
             updateOwnStatus();
             chatComposerUpdate();
-            chatUpdateMuteUi();
             var jumpBtn = document.getElementById('chatJump');
             if (jumpBtn) jumpBtn.classList.remove('show');
             var cancelReply = document.getElementById('chatReplyCancel');
@@ -6609,34 +6742,124 @@
 
         function refreshChatGate() {
             try {
-                var prompt = document.getElementById('chatLoginPrompt');
-                var area = document.getElementById('chatInputArea');
-                var input = document.getElementById('chatInput');
-                if (!prompt || !area || !input) return;
-                var account = getCachedAccount();
-                if (account && account.userId) {
-                    prompt.style.display = 'none';
-                    area.style.display = 'block';
-                    input.disabled = false;
-                    updateChatInputPlaceholder();
-                    chatUpdateMuteUi();
-                } else {
-                    prompt.style.display = 'flex';
-                    area.style.display = 'none';
-                    input.disabled = true;
-                }
+                chatUpdateComposerGate();
                 if (typeof updateOwnStatus === 'function') updateOwnStatus();
             } catch (e) {}
         }
 
+        function chatChannelInfo(id) {
+            for (var i = 0; i < CHAT_CHANNELS.length; i++) {
+                if (CHAT_CHANNELS[i].id === id) return CHAT_CHANNELS[i];
+            }
+            for (var j = 0; j < CHAT_CHANNELS.length; j++) {
+                if (CHAT_CHANNELS[j].id === 'general') return CHAT_CHANNELS[j];
+            }
+            return CHAT_CHANNELS[0];
+        }
+
+        function chatChannelIconHtml(id) {
+            return chatChannelInfo(id).icon === 'bullhorn' ? CHAT_BULLHORN_ICON : CHAT_HASH_ICON;
+        }
+
+        function chatCanPostInChannel(channel) {
+            var info = chatChannelInfo(channel);
+            return !info.adminOnly || chatIsAdmin;
+        }
+
+        function chatRenderChannels() {
+            var list = document.getElementById('chatChannelsList');
+            if (!list) return;
+            var html = '';
+            for (var i = 0; i < CHAT_CHANNELS.length; i++) {
+                var ch = CHAT_CHANNELS[i];
+                var active = ch.id === chatActiveChannel;
+                html += '<button type="button" class="chat-channel-btn' + (active ? ' active' : '') + '" data-channel="' + escapeHtml(ch.id) + '"' + (active ? ' aria-current="true"' : '') + ' onclick="chatSwitchChannel(\'' + escapeHtml(ch.id) + '\')">' +
+                    chatChannelIconHtml(ch.id) + '<span>' + escapeHtml(ch.name) + '</span></button>';
+            }
+            list.innerHTML = html;
+        }
+
         function updateChatChannelHeader(channel) {
+            var info = chatChannelInfo(channel);
             var nameEl = document.getElementById('chatChannelName');
-            if (nameEl) nameEl.textContent = channel;
+            if (nameEl) nameEl.textContent = info.name;
+            var iconEl = document.getElementById('chatChannelIcon');
+            if (iconEl) iconEl.innerHTML = chatChannelIconHtml(info.id);
+        }
+
+        function chatUpdateChannelUi() {
+            updateChatChannelHeader(chatActiveChannel);
+            chatRenderChannels();
+            updateChatInputPlaceholder();
         }
 
         function updateChatInputPlaceholder() {
             var input = document.getElementById('chatInput');
-            if (input) input.placeholder = 'Message #' + chatActiveChannel;
+            if (input) input.placeholder = 'Message #' + chatChannelInfo(chatActiveChannel).name;
+        }
+
+        function chatUpdateComposerGate() {
+            var account = getCachedAccount();
+            var logged = !!(account && account.userId);
+            var inputArea = document.getElementById('chatInputArea');
+            var loginPrompt = document.getElementById('chatLoginPrompt');
+            var notice = document.getElementById('chatChannelNotice');
+            var input = document.getElementById('chatInput');
+            if (!inputArea || !loginPrompt || !notice) return;
+            if (!chatCanPostInChannel(chatActiveChannel)) {
+                inputArea.style.display = 'none';
+                loginPrompt.style.display = 'none';
+                notice.hidden = false;
+                var title = document.getElementById('chatChannelNoticeTitle');
+                var text = document.getElementById('chatChannelNoticeText');
+                var icon = document.getElementById('chatChannelNoticeIcon');
+                var loginBtn = document.getElementById('chatChannelNoticeLogin');
+                if (title) title.textContent = 'Admins only';
+                if (text) text.textContent = 'Only admins can post in #' + chatChannelInfo(chatActiveChannel).name + '.';
+                if (icon) icon.innerHTML = chatChannelIconHtml(chatActiveChannel);
+                if (loginBtn) loginBtn.hidden = logged;
+                if (input) input.disabled = true;
+                return;
+            }
+            notice.hidden = true;
+            if (logged) {
+                loginPrompt.style.display = 'none';
+                inputArea.style.display = 'block';
+                if (input) input.disabled = false;
+                updateChatInputPlaceholder();
+                chatUpdateMuteUi();
+            } else {
+                loginPrompt.style.display = 'flex';
+                inputArea.style.display = 'none';
+                if (input) input.disabled = true;
+            }
+        }
+
+        function chatSwitchChannel(channel) {
+            var info = chatChannelInfo(channel);
+            if (!info || info.id === chatActiveChannel) return;
+            chatActiveChannel = info.id;
+            chatExtraMessages = [];
+            chatWindowMessages = [];
+            chatWindowMinId = 0;
+            chatHasMore = false;
+            chatLoadingOlder = false;
+            chatUpdateOlderUi();
+            chatResetTyping();
+            chatClearUnread();
+            chatClearReply();
+            chatUpdateChannelUi();
+            chatUpdateComposerGate();
+            var container = document.getElementById('chatMessages');
+            if (container) container.innerHTML = '<div class="chat-connecting"><div class="spinner"></div></div>';
+            chatUpdateJumpUi();
+            if (currentPage === 'chat') {
+                fetchChatMessages(true);
+                var input = document.getElementById('chatInput');
+                if (input && !input.disabled && window.innerWidth > 700) {
+                    try { input.focus({ preventScroll: true }); } catch (e) {}
+                }
+            }
         }
 
         function startChatPolling() {
@@ -6670,8 +6893,10 @@
         function showChatToast(channel, username, content, avatarUrl) {
             var el = document.getElementById('chatToast');
             if (!el) return;
+            var toastChannel = chatChannelInfo(channel || 'general').id;
+            chatToastChannel = toastChannel;
             el.inert = false;
-            document.getElementById('ctChannel').textContent = '#' + channel;
+            document.getElementById('ctChannel').textContent = '#' + chatChannelInfo(toastChannel).name;
             document.getElementById('ctName').textContent = username || 'Anonymous';
             document.getElementById('ctMsg').textContent = content.length > 80 ? content.slice(0, 80) + '…' : content;
             var avatar = document.getElementById('ctAvatar');
@@ -6685,8 +6910,14 @@
                 initial.style.background = 'var(--accent)';
             }
             el.onclick = function() {
+                var targetChannel = chatToastChannel || toastChannel;
                 closeChatToast();
-                if (currentPage === 'chat') { chatJumpToLatest(); return; }
+                if (currentPage === 'chat') {
+                    if (targetChannel !== chatActiveChannel) chatSwitchChannel(targetChannel);
+                    else chatJumpToLatest();
+                    return;
+                }
+                chatPendingChannel = targetChannel;
                 nav('chat');
             };
             el.classList.add('open');
@@ -6841,6 +7072,7 @@
             if (chatLoadingOlder || !chatHasMore) return 0;
             var sb = getSupabase();
             if (!sb) return 0;
+            var channelAtRequest = chatActiveChannel;
             var oldestId = chatExtraMessages.length ? Number(chatExtraMessages[0].id) : chatWindowMinId;
             if (!oldestId) return 0;
             chatLoadingOlder = true;
@@ -6855,11 +7087,12 @@
             try {
                 var res = await sb.from('chat_messages')
                     .select(CHAT_MSG_COLUMNS)
-                    .eq('channel', chatActiveChannel)
+                    .eq('channel', channelAtRequest)
                     .lt('id', oldestId)
                     .order('created_at', { ascending: false })
                     .limit(50);
                 if (res.error) throw res.error;
+                if (chatActiveChannel !== channelAtRequest) return 0;
                 var rows = res.data || [];
                 rows.reverse();
                 if (rows.length) {
@@ -6879,11 +7112,14 @@
                 }
                 return rows.length;
             } catch (e) {
+                if (chatActiveChannel !== channelAtRequest) return 0;
                 showAchievementToast({ icon: '⚠️', name: 'Could not load older messages', desc: (e && e.message) ? e.message : 'Check your connection and try again.' });
                 return 0;
             } finally {
-                chatLoadingOlder = false;
-                chatUpdateOlderUi();
+                if (chatActiveChannel === channelAtRequest) {
+                    chatLoadingOlder = false;
+                    chatUpdateOlderUi();
+                }
             }
         }
 
@@ -6896,22 +7132,25 @@
         async function fetchChatMessages(initial) {
             var sb = getSupabase();
             if (!sb) return;
+            var channelAtRequest = chatActiveChannel;
             await ensureChatStaff();
             await ensureChatRoles();
+            if (chatActiveChannel !== channelAtRequest) return;
             var staffDirty = chatStaffDirty;
             chatStaffDirty = false;
             if (!chatProfilesLookedUp) { chatProfilesLookedUp = true; chatLoadProfileAvatars(); }
             try {
                 var query = sb.from('chat_messages')
                     .select(CHAT_MSG_COLUMNS)
-                    .eq('channel', chatActiveChannel)
+                    .eq('channel', channelAtRequest)
                     .order('created_at', { ascending: false })
                     .limit(50);
                 var { data, error } = await query;
                 if (error) throw error;
+                if (chatActiveChannel !== channelAtRequest) return;
 
                 var container = document.getElementById('chatMessages');
-                var lastId = chatLastIds[chatActiveChannel] || 0;
+                var lastId = chatLastIds[channelAtRequest] || 0;
 
                 if (!data || data.length === 0) {
                     chatExtraMessages = [];
@@ -6922,6 +7161,7 @@
                     if (initial || container.querySelector('.chat-msg') || container.querySelector('.chat-connecting, .chat-empty-state')) {
                         container.innerHTML = '<div class="chat-empty-state"><div class="ce-title">No messages yet</div></div>';
                     }
+                    chatUpdateJumpUi();
                     return;
                 }
 
@@ -6937,7 +7177,7 @@
                 for (var i = 0; i < data.length; i++) {
                     if (data[i].id > lastId) {
                         if (!initial && lastId > 0) hasNew = true;
-                        chatLastIds[chatActiveChannel] = Math.max(chatLastIds[chatActiveChannel] || 0, data[i].id);
+                        chatLastIds[channelAtRequest] = Math.max(chatLastIds[channelAtRequest] || 0, data[i].id);
                     }
                 }
 
@@ -7003,7 +7243,7 @@
                         var newest = lastMsg;
                         if (!initial && lastId > 0 && newest) {
                             var viewingHere = currentPage === 'chat' && !document.hidden && wasAtBottom;
-                            if (!viewingHere) showChatToast(chatActiveChannel, newest.username, newest.content, newest.avatar_url);
+                            if (!viewingHere) showChatToast(channelAtRequest, newest.username, newest.content, newest.avatar_url);
                         }
                     }
                 }
@@ -7011,6 +7251,7 @@
                 if (wasAtBottom || initial) scrollChatToBottom(true);
                 chatUpdateJumpUi();
             } catch(e) {
+                if (chatActiveChannel !== channelAtRequest) return;
                 console.error('Chat poll:', e);
                 if (initial) {
                     var c = document.getElementById('chatMessages');
@@ -7021,25 +7262,16 @@
             }
         }
 
-        var CHAT_COPY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>';
-        var CHAT_CHECK_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>';
-        var CHAT_EDIT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>';
-        var CHAT_TRASH_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>';
-        var CHAT_MUTE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><line x1="23" y1="9" x2="17" y2="15"></line><line x1="17" y1="9" x2="23" y2="15"></line></svg>';
-        var CHAT_UNMUTE_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>';
-        var CHAT_REPLY_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"></polyline><path d="M20 20v-7a4 4 0 0 0-4-4H4"></path></svg>';
-        var CHAT_REPORT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"></path><line x1="4" y1="22" x2="4" y2="15"></line></svg>';
-
         function chatCopyMessage(btn, text) {
             if (!btn) return;
             var done = function () {
                 btn.classList.add('copied');
-                btn.innerHTML = CHAT_CHECK_ICON;
+                btn.textContent = 'copied';
                 btn.title = 'Copied';
                 btn.setAttribute('aria-label', 'Copied');
                 setTimeout(function () {
                     btn.classList.remove('copied');
-                    btn.innerHTML = CHAT_COPY_ICON;
+                    btn.textContent = 'copy';
                     btn.title = 'Copy message';
                     btn.setAttribute('aria-label', 'Copy message');
                 }, 1400);
@@ -7473,7 +7705,7 @@
                     var dup = !!(res.data && res.data.duplicate);
                     if (chatModalEl === overlay) chatModalClose();
                     showAchievementToast({ icon: '🚩', name: dup ? 'Already reported' : 'Report sent', desc: 'Admins will review this message.' });
-                    if (btn) { btn.disabled = true; btn.title = 'Reported'; btn.setAttribute('aria-label', 'Reported'); }
+                    if (btn) { btn.disabled = true; btn.textContent = 'reported'; btn.title = 'Reported'; btn.setAttribute('aria-label', 'Reported'); }
                 } catch (err) {
                     submitBtn.disabled = false;
                     cancelBtn.disabled = false;
@@ -7855,20 +8087,20 @@
                     '<div class="chat-msg-text' + (chatIsEmojiOnly(text) ? ' is-emoji' : '') + '">' + chatFormatText(text) + '</div>' +
                 '</div>' +
                 '<div class="chat-msg-actions">' +
-                    '<button type="button" class="chat-msg-action chat-msg-copy" title="Copy message" aria-label="Copy message">' + CHAT_COPY_ICON + '</button>' +
-                    (canInteract ? '<button type="button" class="chat-msg-action chat-msg-reply-btn" title="Reply" aria-label="Reply">' + CHAT_REPLY_ICON + '</button>' : '') +
-                    (canInteract && !isSelf ? '<button type="button" class="chat-msg-action chat-msg-report" title="Report message" aria-label="Report message">' + CHAT_REPORT_ICON + '</button>' : '') +
+                    '<button type="button" class="chat-msg-action chat-msg-copy" title="Copy message" aria-label="Copy message">copy</button>' +
+                    (canInteract ? '<button type="button" class="chat-msg-action chat-msg-reply-btn" title="Reply" aria-label="Reply">reply</button>' : '') +
+                    (canInteract && !isSelf ? '<button type="button" class="chat-msg-action chat-msg-report" title="Report message" aria-label="Report message">report</button>' : '') +
                     (canMuteTarget
-                        ? '<button type="button" class="chat-msg-action danger chat-msg-staff-btn chat-msg-staff-mute" data-mute-user="' + escapeHtml(msg.user_id) + '" title="Mute user" aria-label="Mute user">' + CHAT_MUTE_ICON + '</button>'
+                        ? '<button type="button" class="chat-msg-action chat-msg-staff-btn chat-msg-staff-mute" data-mute-user="' + escapeHtml(msg.user_id) + '" title="Mute user" aria-label="Mute user">mute</button>'
                         : '') +
                     (canUnmuteTarget
-                        ? '<button type="button" class="chat-msg-action danger chat-msg-staff-btn chat-msg-staff-unmute" data-unmute-user="' + escapeHtml(msg.user_id) + '" title="Unmute user" aria-label="Unmute user">' + CHAT_UNMUTE_ICON + '</button>'
+                        ? '<button type="button" class="chat-msg-action chat-msg-staff-btn chat-msg-staff-unmute" data-unmute-user="' + escapeHtml(msg.user_id) + '" title="Unmute user" aria-label="Unmute user">unmute</button>'
                         : '') +
                     (chatIsAdmin
-                        ? '<button type="button" class="chat-msg-action danger chat-msg-staff-btn chat-msg-staff-edit" title="Edit message" aria-label="Edit message">' + CHAT_EDIT_ICON + '</button>'
+                        ? '<button type="button" class="chat-msg-action chat-msg-staff-btn chat-msg-staff-edit" title="Edit message" aria-label="Edit message">edit</button>'
                         : '') +
                     (chatCanModerate
-                        ? '<button type="button" class="chat-msg-action danger chat-msg-staff-btn chat-msg-staff-delete" title="Delete message" aria-label="Delete message"' + ((!chatIsAdmin && chatDeletesRemaining <= 0) ? ' disabled' : '') + '>' + CHAT_TRASH_ICON + '</button>'
+                        ? '<button type="button" class="chat-msg-action danger chat-msg-staff-btn chat-msg-staff-delete" title="Delete message" aria-label="Delete message"' + ((!chatIsAdmin && chatDeletesRemaining <= 0) ? ' disabled' : '') + '>delete</button>'
                         : '') +
                 '</div>';
 
@@ -9002,6 +9234,10 @@
                 nav('account');
                 return;
             }
+            if (!chatCanPostInChannel(chatActiveChannel)) {
+                showAchievementToast({ icon: '📣', name: 'Admins only', desc: 'Only admins can post in #' + chatChannelInfo(chatActiveChannel).name + '.' });
+                return;
+            }
             if (chatIsBanned) {
                 showAchievementToast({ icon: '⛔', name: 'Account banned', desc: chatBanReason || 'You cannot send messages.' });
                 chatUpdateMuteUi();
@@ -9050,6 +9286,9 @@
                     ensureChatStaff(true);
                 } else if (/muted/i.test(msg)) {
                     showAchievementToast({ icon: '🔇', name: 'You are muted', desc: msg });
+                    ensureChatStaff(true);
+                } else if (/only admins/i.test(msg)) {
+                    showAchievementToast({ icon: '📣', name: 'Admins only', desc: msg });
                     ensureChatStaff(true);
                 } else if (/turned off/i.test(msg)) {
                     showAchievementToast({ icon: '⚠️', name: 'Could not send', desc: msg });
