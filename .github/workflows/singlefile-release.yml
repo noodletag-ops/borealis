@@ -5,8 +5,10 @@ on:
     branches: [main]
     paths:
       - index.html
+      - sw.js
       - scripts/lite-engine.js
       - scripts/build-html.mjs
+      - scripts/build-single.mjs
       - .github/workflows/singlefile-release.yml
   workflow_dispatch:
 
@@ -23,8 +25,22 @@ jobs:
         with:
           node-version: 20
 
-      - name: Build single HTML file
-        run: node scripts/build-html.mjs
+      - name: Build single-file outputs from index.html
+        run: |
+          node scripts/build-html.mjs
+          node scripts/build-single.mjs
+
+      - name: Commit rebuilt single-file outputs to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add standalone/borealis.html standalone/middleware.js
+          if git diff --cached --quiet; then
+            echo "Single-file outputs already match index.html."
+          else
+            git commit -m "Rebuild single-file outputs from index.html"
+            git push origin HEAD:main
+          fi
 
       - name: Create release with single file
         env:
@@ -32,7 +48,8 @@ jobs:
         run: |
           cp standalone/borealis.html borealis.html
           tag="single-${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+          target="$(git rev-parse HEAD)"
           gh release create "$tag" borealis.html \
             --title "Singlefile v$GITHUB_RUN_NUMBER" \
-            --notes "Single-file Borealis built from ${GITHUB_SHA}." \
-            --target "$GITHUB_SHA"
+            --notes "Single-file Borealis built from ${target}." \
+            --target "$target"

@@ -32,7 +32,14 @@ Both scripts use only Node and need no installs.
 
   One file for Vercel. It serves the page, service worker and proxy files.
 
-A push to `main` that changes `index.html` or the builder runs `.github/workflows/singlefile-release.yml` and publishes a new release with `borealis.html`.
+A push to `main` that changes `index.html`, the proxy runtime, or a builder runs `.github/workflows/singlefile-release.yml`. The workflow rebuilds `standalone/borealis.html` and `standalone/middleware.js` from `index.html`, commits them back to `main`, and publishes a new release with `borealis.html`.
+
+To rebuild the single files locally after editing `index.html`, run:
+
+```sh
+node scripts/build-html.mjs
+node scripts/build-single.mjs
+```
 
 ## Layout
 
