@@ -306,6 +306,26 @@ drop trigger if exists prevent_muted_chat_trigger on public.chat_messages;
 create trigger prevent_muted_chat_trigger before insert on public.chat_messages
     for each row execute function public.prevent_muted_chat();
 
+-- Announcements are read-only for everyone except admins.
+create or replace function public.prevent_non_admin_announcements()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+    if lower(btrim(coalesce(new.channel, ''))) = 'announcements' and not public.is_admin() then
+        raise exception 'Only admins can post in #announcements.' using errcode = 'P0001';
+    end if;
+    return new;
+end;
+$$;
+revoke all on function public.prevent_non_admin_announcements() from public, anon, authenticated;
+
+drop trigger if exists prevent_non_admin_announcements_trigger on public.chat_messages;
+create trigger prevent_non_admin_announcements_trigger before insert or update of channel on public.chat_messages
+    for each row execute function public.prevent_non_admin_announcements();
+
 -- ---------------------------------------------------------------------------
 -- Ban trace: device cookie links and signup guard
 -- ---------------------------------------------------------------------------
