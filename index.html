@@ -3,8 +3,8 @@
     <!-- Borealis monochrome build — ad-safe games -->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Borealis</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23000'/%3E%3Ctext y='.9em' font-size='90' fill='%23f4f4f4'%3E%E2%9C%A6%3C/text%3E%3C/svg%3E">
+    <title>borealis</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23000'/%3E%3Ctext x='50' y='72' font-family='Arial' font-size='76' font-weight='700' fill='%23f4f4f4' text-anchor='middle'%3Eb%3C/text%3E%3C/svg%3E">
     <script>
         // Vercel Insights only exists on Vercel deploys — skip elsewhere to avoid 404 noise
         if (/\.vercel\.app$/.test(location.hostname)) {
@@ -116,7 +116,7 @@
         /* ---------- BASE ---------- */
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-        html { height: 100%; -webkit-text-size-adjust: 100%; color-scheme: dark; }
+        html { height: 100%; font-size: 18px; -webkit-text-size-adjust: 100%; color-scheme: dark; }
 
         body {
             display: flex;
@@ -127,7 +127,7 @@
             background-color: var(--bg);
             color: var(--text);
             font-family: var(--font);
-            font-size: 15px;
+            font-size: 17px;
             line-height: 1.5;
             letter-spacing: -0.005em;
             -webkit-font-smoothing: antialiased;
@@ -783,12 +783,12 @@
             -webkit-background-clip: text;
             background-clip: text;
             font-family: var(--font-display);
-            font-size: clamp(2.6rem, 5.6vw, 5rem);
+            font-size: clamp(3.4rem, 8vw, 6.6rem);
             font-weight: 500;
             line-height: 1;
-            letter-spacing: 0.16em;
-            text-indent: 0.16em;
-            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            text-indent: 0.04em;
+            text-transform: lowercase;
             animation: fadeIn 0.5s var(--ease) both, heroSheen 9s cubic-bezier(0.4, 0, 0.2, 1) 1.6s infinite;
         }
         /* Solid fallback when the browser cannot clip a gradient to the text. */
@@ -914,7 +914,7 @@
             padding: 8px 10px 5px;
             color: var(--text-dim);
             text-align: left;
-            font-size: 10px;
+            font-size: 11.5px;
             font-weight: 600;
             letter-spacing: 0.14em;
             text-transform: uppercase;
@@ -955,7 +955,7 @@
             flex-shrink: 0;
             padding: 1px 6px;
             color: var(--text-2);
-            font-size: 9px;
+            font-size: 10.5px;
             font-weight: 600;
             letter-spacing: 0.08em;
             text-transform: uppercase;
@@ -1974,7 +1974,7 @@
             height: 56px;
             padding: 0 18px;
             color: #8f8f8f;
-            font-size: 10.5px;
+            font-size: 12px;
             font-weight: 600;
             letter-spacing: 0.09em;
             text-transform: uppercase;
@@ -1999,7 +1999,7 @@
             padding: 0 10px;
             color: #9a9a9a;
             font: inherit;
-            font-size: 13.5px;
+            font-size: 15.5px;
             font-weight: 500;
             line-height: 1;
             text-align: left;
@@ -2036,7 +2036,7 @@
             width: 30px;
             height: 30px;
             color: #ffffff;
-            font-size: 16px;
+            font-size: 18px;
             font-weight: 600;
             line-height: 1;
             background: #0d0d0d;
@@ -2048,7 +2048,7 @@
         .chat-channel-title > span:first-child {
             color: #ffffff;
             font-family: var(--font-display);
-            font-size: 16px;
+            font-size: 18px;
             font-weight: 500;
             letter-spacing: 0.01em;
         }
@@ -2060,7 +2060,7 @@
             margin-left: auto;
             padding: 0;
             color: #8f8f8f;
-            font-size: 12px;
+            font-size: 13.5px;
             font-weight: 500;
             white-space: nowrap;
         }
@@ -2105,7 +2105,7 @@
             margin: 8px 0 0;
             padding: 0 10px;
             color: #8f8f8f;
-            font-size: 12px;
+            font-size: 13.5px;
             font-weight: 500;
             background: transparent;
             border: none;
@@ -2123,7 +2123,7 @@
             gap: 12px;
             margin: 24px 20px 12px;
             color: #8f8f8f;
-            font-size: 10.5px;
+            font-size: 12px;
             font-weight: 600;
             letter-spacing: 0.08em;
             text-transform: uppercase;
@@ -2142,7 +2142,7 @@
             gap: 10px;
             margin: 16px 20px 8px;
             color: #ffffff;
-            font-size: 10.5px;
+            font-size: 12px;
             font-weight: 600;
             letter-spacing: 0.07em;
             text-transform: uppercase;
@@ -2178,7 +2178,7 @@
             overflow: hidden;
             color: #9a9a9a;
             font: inherit;
-            font-size: 12.5px;
+            font-size: 14px;
             text-align: left;
             background: #0b0b0b;
             border: none;
@@ -2223,7 +2223,7 @@
             left: 20px;
             width: 40px;
             color: var(--dc-faint);
-            font-size: 10px;
+            font-size: 11.5px;
             line-height: 1.25;
             text-align: center;
             opacity: 0;
@@ -2241,7 +2241,7 @@
             margin-top: 2px;
             overflow: hidden;
             color: #f5f5f5;
-            font-size: 15px;
+            font-size: 17px;
             font-weight: 600;
             letter-spacing: 0;
             background: #161616 !important;
@@ -2270,7 +2270,7 @@
         .chat-msg-head { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 8px; margin-bottom: 1px; line-height: 1.3; }
         .chat-msg-author {
             color: #ffffff;
-            font-size: 15px;
+            font-size: 17px;
             font-weight: 600;
             letter-spacing: 0;
         }
@@ -2289,7 +2289,7 @@
         .chat-msg-badge {
             padding: 1px 6px;
             color: #cfcfcf;
-            font-size: 9.5px;
+            font-size: 11px;
             font-weight: 700;
             letter-spacing: 0.06em;
             text-transform: uppercase;
@@ -2298,10 +2298,10 @@
             border-radius: 999px;
         }
         .chat-msg-mention-badge { color: #ffd46e; background: rgba(255, 209, 102, 0.12); border-color: rgba(255, 209, 102, 0.18); }
-        .chat-msg-time { color: var(--dc-faint); font-size: 11px; letter-spacing: 0; }
+        .chat-msg-time { color: var(--dc-faint); font-size: 12.5px; letter-spacing: 0; }
         .chat-msg-text {
             color: #d6d6d6;
-            font-size: 15px;
+            font-size: 17px;
             line-height: 1.48;
             word-break: break-word;
             overflow-wrap: anywhere;
@@ -2356,7 +2356,7 @@
             padding: 0 6px;
             color: #9a9a9a;
             font: inherit;
-            font-size: 10px;
+            font-size: 11.5px;
             line-height: 1;
             white-space: nowrap;
             background: transparent;
@@ -2377,7 +2377,7 @@
             padding: 8px 10px;
             color: #f5f5f5;
             font: inherit;
-            font-size: 14px;
+            font-size: 16px;
             line-height: 1.4;
             background: #0a0a0a;
             border: 1px solid #2a2a2a;
@@ -2389,7 +2389,7 @@
         .chat-msg-edit-btn {
             padding: 4px 10px;
             color: #d4d4d4;
-            font-size: 12px;
+            font-size: 13.5px;
             background: #1a1a1a;
             border: none;
             border-radius: 6px;
@@ -2408,7 +2408,7 @@
             gap: 8px;
             padding: 72px 22px;
             color: var(--dc-muted);
-            font-size: 14px;
+            font-size: 16px;
             line-height: 1.5;
             text-align: center;
         }
@@ -2424,13 +2424,13 @@
             border: 1px solid #262626;
             border-radius: 14px;
         }
-        .chat-empty-state .ce-title { color: var(--dc-text); font-size: 15px; font-weight: 600; }
-        .chat-empty-state .ce-sub { color: var(--dc-muted); font-size: 13px; }
+        .chat-empty-state .ce-title { color: var(--dc-text); font-size: 17px; font-weight: 600; }
+        .chat-empty-state .ce-sub { color: var(--dc-muted); font-size: 15px; }
         .chat-retry-btn {
             margin-top: 8px;
             padding: 8px 16px;
             color: #000000;
-            font-size: 13px;
+            font-size: 15px;
             font-weight: 600;
             background: #f5f5f5;
             border: none;
@@ -2439,7 +2439,7 @@
             transition: background 0.18s var(--ease);
         }
         .chat-retry-btn:hover { background: #e2e2e2; }
-        .chat-connecting { flex-direction: row; justify-content: center; gap: 10px; padding: 56px 22px; font-size: 13px; }
+        .chat-connecting { flex-direction: row; justify-content: center; gap: 10px; padding: 56px 22px; font-size: 15px; }
         .chat-login-prompt {
             display: none;
             flex-shrink: 0;
@@ -2453,14 +2453,14 @@
             border: 1px solid #262626;
             border-radius: 12px;
         }
-        .chat-login-prompt p { margin: 0; color: var(--dc-text-2); font-size: 13.5px; line-height: 1.45; }
+        .chat-login-prompt p { margin: 0; color: var(--dc-text-2); font-size: 15.5px; line-height: 1.45; }
         .chat-login-prompt .auth-submit {
             flex-shrink: 0;
             width: auto;
             max-width: none;
             padding: 9px 16px;
             color: #000000;
-            font-size: 13px;
+            font-size: 15px;
             font-weight: 600;
             background: #f5f5f5;
             border: none;
@@ -2476,7 +2476,7 @@
             margin: 0 16px 16px;
             padding: 11px 12px 11px 14px;
             color: var(--dc-text-2);
-            font-size: 13px;
+            font-size: 15px;
             line-height: 1.45;
             text-align: left;
             background: #0a0a0a;
@@ -2488,13 +2488,13 @@
         .chat-channel-notice-icon svg { width: 17px; height: 17px; }
         .chat-channel-notice-body { flex: 1; min-width: 0; }
         .chat-channel-notice-title { color: #ffffff; font-weight: 600; }
-        .chat-channel-notice-text { margin-top: 1px; color: #9a9a9a; font-size: 12px; }
+        .chat-channel-notice-text { margin-top: 1px; color: #9a9a9a; font-size: 13.5px; }
         .chat-channel-notice-login {
             flex-shrink: 0;
             height: 32px;
             padding: 0 14px;
             color: #000000;
-            font-size: 12.5px;
+            font-size: 14px;
             font-weight: 600;
             background: #f5f5f5;
             border: none;
@@ -2521,7 +2521,7 @@
             gap: 7px;
             padding: 8px 15px;
             color: #f5f5f5;
-            font-size: 12.5px;
+            font-size: 14px;
             font-weight: 500;
             background: #0a0a0a;
             border: 1px solid #2e2e2e;
@@ -2551,7 +2551,7 @@
             margin-bottom: 8px;
             padding: 7px 10px 7px 12px;
             color: #9a9a9a;
-            font-size: 12.5px;
+            font-size: 14px;
             background: #0a0a0a;
             border: 1px solid #242424;
             border-left: 2px solid #666666;
@@ -2583,7 +2583,7 @@
             height: 24px;
             padding: 0;
             color: var(--dc-muted);
-            font-size: 12px;
+            font-size: 13.5px;
             background: transparent;
             border: none;
             border-radius: 6px;
@@ -2617,7 +2617,7 @@
             overflow-y: hidden;
             color: #ffffff;
             font-family: inherit;
-            font-size: 15px;
+            font-size: 17px;
             line-height: 1.45;
             background: none;
             border: none;
@@ -2634,7 +2634,7 @@
             align-self: flex-end;
             margin-bottom: 14px;
             color: var(--dc-muted);
-            font-size: 12px;
+            font-size: 13.5px;
             font-variant-numeric: tabular-nums;
         }
         .chat-char-count.warn { color: var(--danger); }
@@ -2671,7 +2671,7 @@
             gap: 7px;
             padding: 0 6px 8px;
             color: var(--dc-muted);
-            font-size: 12px;
+            font-size: 13.5px;
             line-height: 1.3;
         }
         .chat-typing[hidden] { display: none; }
@@ -2702,7 +2702,7 @@
             margin-bottom: 8px;
             padding: 10px 12px;
             color: #d4d4d4;
-            font-size: 12.5px;
+            font-size: 14px;
             line-height: 1.45;
             background: #0a0a0a;
             border: 1px solid #2a2a2a;
@@ -2747,18 +2747,18 @@
         }
         @keyframes chatModalIn { from { opacity: 0; transform: translateY(8px) scale(0.99); } to { opacity: 1; transform: none; } }
         .chat-modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-        .chat-modal-title { margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+        .chat-modal-title { margin: 0; font-family: var(--font-display); font-size: 20.5px; font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
         .chat-modal-close {
             flex-shrink: 0; width: 30px; height: 30px; padding: 0;
-            color: var(--text-2); font-size: 14px;
+            color: var(--text-2); font-size: 16px;
             background: transparent; border: none; border-radius: 8px; cursor: pointer;
         }
         .chat-modal-close:hover { color: var(--text); background: rgba(255, 255, 255, 0.07); }
-        .chat-modal-text { color: var(--text-2); font-size: 13px; line-height: 1.55; }
+        .chat-modal-text { color: var(--text-2); font-size: 15px; line-height: 1.55; }
         .chat-modal-foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; padding-top: 13px; border-top: 1px solid rgba(255, 255, 255, 0.06); }
         .chat-modal-btn {
             height: 34px; padding: 0 14px;
-            color: var(--text); font-size: 12.5px; font-weight: 600;
+            color: var(--text); font-size: 14px; font-weight: 600;
             background: #0f0f0f;
             border: 1px solid #2a2a2a;
             border-radius: 8px; cursor: pointer;
@@ -2775,7 +2775,7 @@
         .chat-mod-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
         .chat-mod-preset {
             height: 31px; padding: 0 11px;
-            color: var(--text-2); font-size: 12px; font-weight: 600;
+            color: var(--text-2); font-size: 13.5px; font-weight: 600;
             background: rgba(255, 255, 255, 0.045);
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 999px; cursor: pointer;
@@ -2784,10 +2784,10 @@
         .chat-mod-preset:hover { color: var(--text); background: rgba(255, 255, 255, 0.08); }
         .chat-mod-preset.active { color: #ffffff; background: #222222; border-color: #666666; }
         .chat-mod-field { margin-top: 12px; }
-        .chat-mod-field > label { display: block; margin-bottom: 5px; color: var(--text-2); font-size: 11.5px; font-weight: 600; }
+        .chat-mod-field > label { display: block; margin-bottom: 5px; color: var(--text-2); font-size: 13px; font-weight: 600; }
         .chat-mod-input {
             width: 100%; height: 36px; padding: 0 11px;
-            color: var(--text); font-size: 13px;
+            color: var(--text); font-size: 15px;
             background: #0a0a0a;
             border: 1px solid #2a2a2a;
             border-radius: 8px; outline: none;
@@ -2815,7 +2815,7 @@
             padding: 8px 10px;
             overflow: hidden;
             color: #d4d4d4;
-            font-size: 12.5px;
+            font-size: 14px;
             line-height: 1.45;
             overflow-wrap: anywhere;
             background: #0a0a0a;
@@ -2824,7 +2824,7 @@
         }
         .chat-mod-error {
             margin-top: 10px; padding: 8px 10px;
-            color: #f3bcc1; font-size: 12px; line-height: 1.45;
+            color: #f3bcc1; font-size: 13.5px; line-height: 1.45;
             background: rgba(230, 163, 169, 0.09);
             border: 1px solid rgba(230, 163, 169, 0.24);
             border-radius: 9px;
@@ -2850,7 +2850,7 @@
             flex-shrink: 0;
             padding: 20px 14px 11px 18px;
             color: #8f8f8f;
-            font-size: 10.5px;
+            font-size: 12px;
             font-weight: 600;
             letter-spacing: 0.09em;
             text-transform: uppercase;
@@ -2859,7 +2859,7 @@
         }
         .chat-members-count {
             color: #8f8f8f;
-            font-size: 10.5px;
+            font-size: 12px;
             font-weight: 600;
             letter-spacing: 0;
         }
@@ -2873,7 +2873,7 @@
         .chat-members-empty {
             padding: 14px 8px;
             color: var(--dc-faint);
-            font-size: 12.5px;
+            font-size: 14px;
         }
         .chat-member-item {
             display: flex;
@@ -2895,7 +2895,7 @@
             width: 34px;
             height: 34px;
             color: #f5f5f5;
-            font-size: 14px;
+            font-size: 16px;
             font-weight: 600;
             background: #161616 !important;
             border: none;
@@ -2942,7 +2942,7 @@
             min-width: 0;
             overflow: hidden;
             color: #f5f5f5;
-            font-size: 14px;
+            font-size: 16px;
             font-weight: 500;
             white-space: nowrap;
             text-overflow: ellipsis;
@@ -2953,7 +2953,7 @@
             margin-top: 1px;
             overflow: hidden;
             color: #8f8f8f;
-            font-size: 11.5px;
+            font-size: 13px;
             white-space: nowrap;
             text-overflow: ellipsis;
         }
@@ -2980,7 +2980,7 @@
             width: 34px;
             height: 34px;
             color: #f5f5f5;
-            font-size: 14px;
+            font-size: 16px;
             font-weight: 600;
             background: #161616 !important;
             border: none;
@@ -2993,7 +2993,7 @@
         .chat-self-name {
             overflow: hidden;
             color: #ffffff;
-            font-size: 14px;
+            font-size: 16px;
             font-weight: 600;
             white-space: nowrap;
             text-overflow: ellipsis;
@@ -3002,7 +3002,7 @@
             margin-top: 1px;
             overflow: hidden;
             color: #8f8f8f;
-            font-size: 11.5px;
+            font-size: 13px;
             white-space: nowrap;
             text-overflow: ellipsis;
         }
@@ -3015,7 +3015,7 @@
             height: 26px;
             padding: 0;
             color: var(--dc-muted);
-            font-size: 12px;
+            font-size: 13.5px;
             line-height: 1;
             background: none;
             border: none;
@@ -3498,7 +3498,7 @@
             width: 30px;
             height: 30px;
             color: var(--text-2);
-            font-size: 14px;
+            font-size: 16px;
             background: rgba(0, 0, 0, 0.45);
             border: none;
             border-radius: 10px;
@@ -4313,7 +4313,7 @@
             width: 34px;
             height: 34px;
             color: var(--text-dim);
-            font-size: 15px;
+            font-size: 17px;
             background: transparent;
             border: none;
             border-radius: 10px;
@@ -4783,116 +4783,6 @@
         }
 
         /* ---------- COMMAND PALETTE ---------- */
-        /* --- WELCOME TOUR (first visit only) --- */
-        .welcome-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 3000;
-            display: none;
-            pointer-events: none;
-        }
-        .welcome-overlay.open { display: block; }
-        .welcome-spotlight {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 0;
-            height: 0;
-            color: var(--accent);
-            border-radius: 14px;
-            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.72);
-            pointer-events: none;
-            transition: top 0.25s var(--ease-out), left 0.25s var(--ease-out), width 0.25s var(--ease-out), height 0.25s var(--ease-out);
-        }
-        .welcome-spotlight::after {
-            content: '';
-            position: absolute;
-            inset: -5px;
-            border: 2px solid currentColor;
-            border-radius: 18px;
-            animation: tourPulse 1.6s ease-in-out infinite;
-        }
-        @keyframes tourPulse {
-            0%, 100% { opacity: 0.85; transform: scale(1); }
-            50% { opacity: 0.35; transform: scale(1.04); }
-        }
-        .welcome-card {
-            position: fixed;
-            top: 12px;
-            left: 12px;
-            z-index: 2;
-            width: min(340px, calc(100vw - 24px));
-            padding: 24px;
-            text-align: center;
-            background: var(--glass-strong);
-            border: 1px solid var(--border);
-            border-radius: 22px;
-            box-shadow: var(--shadow-3);
-            pointer-events: auto;
-            animation: panelIn 0.3s var(--ease-out);
-        }
-        .welcome-logo {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 46px;
-            height: 46px;
-            margin: 0 auto 12px;
-            color: var(--accent);
-            font-size: 1.4rem;
-            background: var(--accent-glow);
-            border-radius: 14px;
-        }
-        .welcome-heading {
-            margin: 0 0 16px;
-            color: var(--text);
-            font-size: 1rem;
-            font-weight: 600;
-            letter-spacing: -0.01em;
-        }
-        .welcome-step-title {
-            margin-bottom: 4px;
-            color: var(--text);
-            font-size: 0.82rem;
-            font-weight: 600;
-        }
-        .welcome-step-text {
-            min-height: 34px;
-            margin: 0 0 16px;
-            color: var(--text-dim);
-            font-size: 0.78rem;
-            line-height: 1.45;
-        }
-        .welcome-dots {
-            display: flex;
-            justify-content: center;
-            gap: 6px;
-            margin-bottom: 16px;
-        }
-        .welcome-dot {
-            width: 6px;
-            height: 6px;
-            background: var(--border-2);
-            border-radius: 50%;
-            transition: background 0.2s, width 0.2s;
-        }
-        .welcome-dot.active { width: 16px; background: var(--accent); border-radius: 3px; }
-        .welcome-actions { display: flex; gap: 8px; }
-        .welcome-skip,
-        .welcome-next {
-            flex: 1;
-            padding: 10px 12px;
-            font: inherit;
-            font-size: 0.78rem;
-            border-radius: 12px;
-            cursor: pointer;
-            transition: background 0.2s, color 0.2s, filter 0.2s;
-        }
-        .welcome-skip { color: var(--text-dim); background: transparent; border: 1px solid var(--border); }
-        .welcome-skip:hover { color: var(--text); background: var(--s1); }
-        .welcome-next { color: #12090c; background: var(--accent); border: 1px solid transparent; font-weight: 600; }
-        .welcome-next:hover { filter: brightness(1.06); }
-
         .palette-overlay {
             position: fixed;
             inset: 0;
@@ -5053,7 +4943,7 @@
             height: 28px;
             padding: 0 10px;
             color: var(--text);
-            font-size: 11.5px;
+            font-size: 13px;
             font-weight: 600;
             background: rgba(255, 255, 255, 0.09);
             border: none;
@@ -5304,9 +5194,9 @@
             background-image:
                 linear-gradient(100deg, rgba(255, 255, 255, 0) 44%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 56%),
                 linear-gradient(180deg, #ffffff 0%, #e2e2e2 48%, #868686 100%);
-            font-size: clamp(2.5rem, 5.2vw, 4.7rem);
-            letter-spacing: 0.14em;
-            text-indent: 0.14em;
+            font-size: clamp(3.4rem, 7.4vw, 6.4rem);
+            letter-spacing: 0.04em;
+            text-indent: 0.04em;
         }
         .omni-wrap { margin-top: 38px; }
         #homeOmniForm {
@@ -5513,7 +5403,7 @@
         .chat-container { border: 1px solid #171717; border-radius: 12px; box-shadow: none; }
         .chat-channels { width: 184px; background: #030303; border-right-color: #171717; }
         .chat-channels-header { height: 54px; color: #6f6f6f; box-shadow: inset 0 -1px 0 #171717; }
-        .chat-channel-btn { height: 32px; color: #8c8c8c; font-size: 13px; border-radius: 7px; }
+        .chat-channel-btn { height: 32px; color: #8c8c8c; font-size: 15px; border-radius: 7px; }
         .chat-channel-btn:hover { background: rgba(255, 255, 255, 0.04); }
         .chat-channel-btn.active { background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04); }
         .chat-channel-header { height: 54px; padding: 0 18px; box-shadow: 0 1px 0 #171717; }
@@ -5581,7 +5471,6 @@
         .palette-modal,
         .user-popup,
         .mp-overlay-body,
-        .welcome-card,
         .ach-toast {
             background: #060606;
             border: 1px solid #1d1d1d;
@@ -5600,8 +5489,6 @@
         .ach-toast-icon { color: #050505; border-radius: 10px; }
         .ach-toast-action { background: #111111; border: 1px solid #242424; border-radius: 8px; }
         .ach-toast-action:hover { background: #191919; }
-        .welcome-logo { border-radius: 11px; }
-        .welcome-skip, .welcome-next { border-radius: 9px; }
         .game-overlay-panel { background: #060606; border: 1px solid #1e1e1e; border-radius: 12px; box-shadow: 0 22px 55px -22px rgba(0, 0, 0, 0.95); backdrop-filter: none; -webkit-backdrop-filter: none; }
         .zone-header { background: #030303; border-bottom: 1px solid #171717; }
         .proxy-omnibox { background: #060606; border: 1px solid #1a1a1a; border-radius: 9px; box-shadow: none; }
@@ -5730,7 +5617,7 @@
             .chat-channels-header {
                 height: 54px;
                 padding: 0 12px;
-                font-size: 10px;
+                font-size: 11.5px;
             }
             .chat-channels-list {
                 gap: 2px;
@@ -5743,23 +5630,23 @@
                 height: 32px;
                 padding: 0 9px;
                 gap: 7px;
-                font-size: 13px;
+                font-size: 15px;
             }
             .chat-main { flex: 1 1 0; min-height: 0; min-width: 0; border-radius: 0; }
             .chat-channel-header { height: 54px; padding: 0 14px; gap: 10px; }
-            .chat-channel-meta { padding: 4px 9px; gap: 6px; font-size: 11px; }
-            .chat-channel-hash { width: 30px; height: 30px; font-size: 16px; border-radius: 9px; }
+            .chat-channel-meta { padding: 4px 9px; gap: 6px; font-size: 12.5px; }
+            .chat-channel-hash { width: 30px; height: 30px; font-size: 18px; border-radius: 9px; }
             .chat-messages { padding-top: 12px; }
             .chat-load-older { margin-top: 8px; }
             .chat-day { margin: 20px 14px 10px; }
             .chat-unread-marker { margin: 14px 14px 6px; }
             .chat-msg { margin: 0; padding: 5px 14px; gap: 10px; }
-            .chat-msg-avatar { width: 34px; height: 34px; font-size: 14px; }
+            .chat-msg-avatar { width: 34px; height: 34px; font-size: 16px; }
             .chat-msg-hover-time { display: none; }
             .chat-msg-actions { top: -10px; right: 8px; padding: 2px; }
             .chat-msg-action { height: 22px; padding: 0 6px; }
             .chat-input-area { padding: 2px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
-            .chat-input { font-size: 16px; }
+            .chat-input { font-size: 18px; }
             .chat-login-prompt { margin: 0 12px 12px; padding: 10px 12px; flex-wrap: wrap; justify-content: center; text-align: center; }
             .chat-channel-notice { margin: 0 12px 12px; padding: 10px 12px; }
             .music-header, .movies-header { padding: 10px 12px 0; }
@@ -5796,7 +5683,7 @@
             .chat-channels { width: 148px; }
             .chat-channels-header { padding: 0 10px; }
             .chat-channels-list { padding: 8px 6px 10px; }
-            .chat-channel-btn { padding: 0 7px; gap: 6px; font-size: 12.5px; }
+            .chat-channel-btn { padding: 0 7px; gap: 6px; font-size: 14px; }
             .browser-tab { min-width: 84px; }
             .browser-tab .bt-close { display: none; }
             #home-content { padding: 20px 14px; }
@@ -5829,7 +5716,7 @@
         /* Short screens (landscape phones) get the calm centre too. */
         @media (max-height: 560px) {
             #home-content { padding: 10px 24px; }
-            #home-content .hero h1 { font-size: 2.05rem; letter-spacing: 0.11em; text-indent: 0.11em; }
+            #home-content .hero h1 { font-size: 2.9rem; letter-spacing: 0.04em; text-indent: 0.04em; }
             .omni-wrap { margin-top: 20px; }
             #homeOmniForm { height: 46px; }
             .nt-grid { margin-top: 12px; gap: 2px; }
@@ -5850,7 +5737,7 @@
                     radial-gradient(ellipse 68% 34% at 50% 47%, rgba(3, 3, 4, 0.54), rgba(3, 3, 4, 0.16) 66%, transparent 86%),
                     linear-gradient(180deg, rgba(3, 3, 4, 0.4), transparent 20%, transparent 76%, rgba(3, 3, 4, 0.5));
             }
-            #home-content .hero h1 { font-size: 2.45rem; letter-spacing: 0.13em; text-indent: 0.13em; }
+            #home-content .hero h1 { font-size: 3.2rem; letter-spacing: 0.03em; text-indent: 0.03em; }
             .omni-wrap { margin-top: 34px; }
             #homeOmniForm { height: 52px; }
             .omni-results { max-height: 268px; }
@@ -5887,12 +5774,6 @@
             display: flex; align-items: flex-end; justify-content: space-between;
             gap: 18px; flex-wrap: wrap; margin-bottom: 22px;
         }
-        .set-eyebrow {
-            margin-bottom: 8px; color: var(--text-dim);
-            font-family: var(--font-mono); font-size: 0.64rem;
-            letter-spacing: 0.18em; text-transform: uppercase;
-        }
-        .settings-header-p { max-width: 560px; }
         .set-hack-pill {
             display: inline-flex; align-items: center; gap: 9px;
             padding: 9px 14px; color: var(--text-2);
@@ -5926,7 +5807,6 @@
         }
         .set-tab:hover { color: var(--text); background: #0b0b0b; }
         .set-tab.active { color: #050505; background: var(--accent); }
-        .set-tab-idx { font-size: 0.58rem; opacity: 0.55; letter-spacing: 0.08em; }
         .settings-panels { min-width: 0; }
         .settings-panel { display: none; flex-direction: column; gap: 14px; }
         .settings-panel.active { display: flex; animation: fadeIn 0.28s var(--ease-out); }
@@ -5996,13 +5876,6 @@
             border: 1px solid #142014; border-radius: 10px;
             font-family: var(--font-mono);
         }
-        .hack-console-bar {
-            display: flex; align-items: center; gap: 6px; padding: 8px 12px;
-            color: #555555; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase;
-            background: #040404; border-bottom: 1px solid #111a11;
-        }
-        .hack-console-bar i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #1d2b1d; }
-        .hack-console-bar span { margin-left: auto; }
         .hack-console-out {
             height: 176px; overflow-y: auto; padding: 10px 12px;
             color: #9fe89f; font-size: 0.71rem; line-height: 1.65;
@@ -6213,12 +6086,53 @@
                 scroll-behavior: auto !important;
             }
         }
+
+        /* ================================================================
+           LOWERCASE + LARGER TYPE PASS
+           ================================================================ */
+        body, body *, body *::before, body *::after { text-transform: lowercase !important; }
+        input::placeholder, textarea::placeholder { text-transform: lowercase !important; }
+        .logo-box { font-family: var(--font-display); font-size: 1.3rem; font-weight: 500; line-height: 1; letter-spacing: 0; }
+        .nav-item > span { font-size: 0.82rem; }
+        .browser-tab { font-size: 0.86rem; }
+        #browserUrl { font-size: 0.88rem; }
+        .omni-label { font-size: 12px; letter-spacing: 0.08em; }
+        .nt-card { font-size: 0.86rem; }
+        .nt-clock #home-clock { font-size: 0.86rem; }
+        .nt-online { font-size: 0.78rem; }
+        .settings-header h2, .games-header h2 { font-size: clamp(2rem, 3.4vw, 2.6rem); }
+        .set-tab { font-size: 0.84rem; }
+        .set-hack-pill { font-size: 0.8rem; }
+        .set-card-head h3 { font-size: 1.1rem; }
+        .set-card-desc { font-size: 0.82rem; }
+        .input-group label { font-size: 0.84rem; }
+        .set-row-title { font-size: 0.9rem; }
+        .set-row-desc { font-size: 0.8rem; }
+        .set-card > .set-row:first-child { border-top: 0; padding-top: 0; }
+        .set-preset-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+        .set-preset { font-size: 0.8rem; }
+        .set-chip { font-size: 0.78rem; }
+        .set-kbd { font-size: 0.78rem; }
+        .set-range-val { font-size: 0.8rem; }
+        #preset-label { font-size: 0.84rem; }
+        .hack-console-out { font-size: 0.84rem; }
+        .hack-console-prompt { font-size: 0.86rem; }
+        input.hack-console-input, input.hack-console-input:hover, input.hack-console-input:focus { font-size: 0.86rem; }
+        #hackCssInput { font-size: 0.84rem; }
+        .palette-group-header { font-size: 0.72rem; }
+        .palette-item-name { font-size: 0.92rem; }
+        .palette-item-hint { font-size: 0.76rem; }
+        .palette-empty { font-size: 0.88rem; }
+        .games-count { font-size: 0.85rem; }
+        @media (max-width: 640px) {
+            .set-preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
     </style>
 </head>
 <body onload="browserBoot()">
     <div id="theme-bg"></div>
     <aside class="sidebar" id="main-sidebar">
-        <div class="logo-box">✦</div>
+        <div class="logo-box">b</div>
         <div class="nav-group" id="sidebar-nav-top"><div id="nav-home" class="nav-item active"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg><span>Home</span></div><div id="nav-games" class="nav-item"><svg viewBox="0 0 24 24"><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"></path><line x1="6" y1="11" x2="10" y2="11"></line><line x1="8" y1="9" x2="8" y2="13"></line></svg><span>Games</span></div><div id="nav-proxy" class="nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg><span>Proxy</span></div><div id="nav-chat" class="nav-item"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><line x1="8" y1="10" x2="16" y2="10"></line><line x1="8" y1="14" x2="12" y2="14"></line></svg><span>Chat</span></div></div>
         <div class="sidebar-bottom" id="sidebar-nav-bottom"><div id="nav-account" class="nav-item"><svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg><span>Account</span></div><div id="nav-settings" class="nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg><span>Settings</span></div></div>
     </aside>
@@ -6253,7 +6167,7 @@
         <section id="home-content" class="view-section" style="display: flex;">
             <canvas id="asciiField" class="ascii-field" aria-hidden="true"></canvas>
             <div class="hero">
-                <h1>BOREALIS</h1>
+                <h1>borealis</h1>
                 <div class="omni-wrap">
                     <form id="homeOmniForm" onsubmit="event.preventDefault(); omniHomeGo();">
                         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -6306,35 +6220,29 @@
             <div class="aurora-line"></div>
         </section>
 
-        <section id="settings" class="view-section" style="display: none;">
+                <section id="settings" class="view-section" style="display: none;">
             <div class="settings-header">
-                <div>
-                    <div class="set-eyebrow">// control center</div>
-                    <h2>Settings</h2>
-                    <p class="settings-header-p">Rewrite how Borealis looks and acts. Flip on effects, inject CSS, or run commands in the hack console.</p>
-                </div>
-                <button type="button" class="set-hack-pill" id="setHackPill" onclick="setToggle('hackMode')" title="Toggle Hack Mode">
-                    <span class="set-hack-dot"></span> Hack Mode
+                <h2>Settings</h2>
+                <button type="button" class="set-hack-pill" id="setHackPill" onclick="setToggle('hackMode')" title="Toggle hack mode">
+                    <span class="set-hack-dot"></span> Hack mode
                 </button>
             </div>
 
             <div class="settings-shell">
                 <nav class="settings-tabs" id="settingsTabs" role="tablist" aria-label="Settings sections">
-                    <button type="button" class="set-tab active" data-stab="appearance" role="tab" onclick="switchSettingsTab('appearance')"><span class="set-tab-idx">01</span> Appearance</button>
-                    <button type="button" class="set-tab" data-stab="hacks" role="tab" onclick="switchSettingsTab('hacks')"><span class="set-tab-idx">02</span> Hacks</button>
-                    <button type="button" class="set-tab" data-stab="stealth" role="tab" onclick="switchSettingsTab('stealth')"><span class="set-tab-idx">03</span> Stealth</button>
-                    <button type="button" class="set-tab" data-stab="network" role="tab" onclick="switchSettingsTab('network')"><span class="set-tab-idx">04</span> Network</button>
-                    <button type="button" class="set-tab" data-stab="shortcuts" role="tab" onclick="switchSettingsTab('shortcuts')"><span class="set-tab-idx">05</span> Shortcuts</button>
-                    <button type="button" class="set-tab" data-stab="about" role="tab" onclick="switchSettingsTab('about')"><span class="set-tab-idx">06</span> About</button>
+                    <button type="button" class="set-tab active" data-stab="appearance" role="tab" onclick="switchSettingsTab('appearance')">Appearance</button>
+                    <button type="button" class="set-tab" data-stab="hacks" role="tab" onclick="switchSettingsTab('hacks')">Hacks</button>
+                    <button type="button" class="set-tab" data-stab="stealth" role="tab" onclick="switchSettingsTab('stealth')">Stealth</button>
+                    <button type="button" class="set-tab" data-stab="network" role="tab" onclick="switchSettingsTab('network')">Network</button>
+                    <button type="button" class="set-tab" data-stab="shortcuts" role="tab" onclick="switchSettingsTab('shortcuts')">Shortcuts</button>
+                    <button type="button" class="set-tab" data-stab="about" role="tab" onclick="switchSettingsTab('about')">About</button>
                 </nav>
 
                 <div class="settings-panels">
-                    <!-- 01 APPEARANCE -->
                     <div class="settings-panel active" data-spanel="appearance">
                         <div class="set-card">
                             <div class="set-card-head">
-                                <h3>Theme Vault</h3>
-                                <p class="set-card-desc">One-click skins. They set the accent, background and font together.</p>
+                                <h3>Themes</h3>
                             </div>
                             <div class="set-preset-grid" id="setThemePresets"></div>
                         </div>
@@ -6343,13 +6251,11 @@
                             <div class="set-card">
                                 <div class="set-card-head">
                                     <h3>Accent</h3>
-                                    <p class="set-card-desc">Drives buttons, highlights and glow.</p>
                                 </div>
                                 <div class="input-group">
-                                    <label>Accent Color</label>
                                     <div class="set-color-row">
-                                        <input type="text" id="theme-color" value="#f4f4f4" oninput="applyTheme()">
-                                        <input type="color" id="theme-picker" value="#f4f4f4" class="color-input" oninput="syncColor(this.value)">
+                                        <input type="text" id="theme-color" value="#f4f4f4" oninput="applyTheme()" aria-label="Accent color">
+                                        <input type="color" id="theme-picker" value="#f4f4f4" class="color-input" oninput="syncColor(this.value)" aria-label="Accent color picker">
                                     </div>
                                     <div class="set-swatches" id="setAccentSwatches"></div>
                                 </div>
@@ -6358,19 +6264,18 @@
                             <div class="set-card">
                                 <div class="set-card-head">
                                     <h3>Interface</h3>
-                                    <p class="set-card-desc">Shape the shell to your taste.</p>
                                 </div>
                                 <div class="input-group">
-                                    <label>Font Family</label>
+                                    <label for="font-select">Font</label>
                                     <select id="font-select" onchange="applyTheme()">
-                                        <option value="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif" selected>Modern Sans</option>
+                                        <option value="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif" selected>Modern sans</option>
                                         <option value="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Mono</option>
                                         <option value="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">System UI</option>
-                                        <option value="Georgia, 'Times New Roman', Times, serif">Editorial Serif</option>
+                                        <option value="Georgia, 'Times New Roman', Times, serif">Editorial serif</option>
                                     </select>
                                 </div>
                                 <div class="input-group">
-                                    <label>Corner Radius</label>
+                                    <label for="set-radius">Corner radius</label>
                                     <div class="set-range-row">
                                         <input type="range" id="set-radius" min="0" max="24" step="1" value="11" oninput="setHackRange('radius', this.value)">
                                         <span class="set-range-val" id="set-radius-val">11px</span>
@@ -6379,7 +6284,6 @@
                                 <div class="set-row">
                                     <div class="set-row-info">
                                         <div class="set-row-title">Reduce motion</div>
-                                        <div class="set-row-desc">Turn off animations and transitions.</div>
                                     </div>
                                     <div class="toggle-switch" data-set-toggle="reduceMotion" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('reduceMotion')"><div class="toggle-knob"></div></div>
                                 </div>
@@ -6389,22 +6293,21 @@
                         <div class="set-card">
                             <div class="set-card-head">
                                 <h3>Backdrop</h3>
-                                <p class="set-card-desc">Solid color, wallpaper image, or both. Blur and brightness apply to the wallpaper.</p>
                             </div>
                             <div class="input-group">
-                                <label>Wallpaper URL</label>
+                                <label for="bg-url">Wallpaper URL</label>
                                 <input type="text" id="bg-url" placeholder="https://example.com/wallpaper.jpg" oninput="applyBackground('url', this.value)">
                             </div>
                             <div class="set-grid-2">
                                 <div class="input-group">
-                                    <label>Background Color</label>
+                                    <label for="bg-picker">Background color</label>
                                     <div class="set-color-row">
-                                        <input type="color" id="bg-picker" value="#000000" class="color-input" oninput="applyBackground('color', this.value)">
+                                        <input type="color" id="bg-picker" value="#000000" class="color-input" oninput="applyBackground('color', this.value)" aria-label="Background color">
                                         <input type="text" id="bg-color-text" value="#000000" oninput="applyBackground('color-text', this.value)" aria-label="Background color hex">
                                     </div>
                                 </div>
                                 <div class="input-group">
-                                    <label>Homescreen Clock</label>
+                                    <label for="clock-format-select">Homescreen clock</label>
                                     <select id="clock-format-select" onchange="saveConfig(); updateClock()">
                                         <option value="24h-s">24h with seconds</option>
                                         <option value="24h">24h no seconds</option>
@@ -6414,14 +6317,14 @@
                                     </select>
                                 </div>
                                 <div class="input-group">
-                                    <label>Wallpaper Blur</label>
+                                    <label for="bg-blur-input">Wallpaper blur</label>
                                     <div class="set-range-row">
                                         <input type="range" id="bg-blur-input" min="0" max="50" value="0" oninput="applyBackground('blur', this.value)">
                                         <span class="set-range-val" id="bg-blur-val">0px</span>
                                     </div>
                                 </div>
                                 <div class="input-group">
-                                    <label>Wallpaper Brightness</label>
+                                    <label for="bg-bright-input">Wallpaper brightness</label>
                                     <div class="set-range-row">
                                         <input type="range" id="bg-bright-input" min="0" max="200" value="100" oninput="applyBackground('brightness', this.value)">
                                         <span class="set-range-val" id="bg-bright-val">100%</span>
@@ -6431,17 +6334,12 @@
                         </div>
                     </div>
 
-                    <!-- 02 HACKS -->
                     <div class="settings-panel" data-spanel="hacks">
                         <div class="set-card">
-                            <div class="set-card-head">
-                                <h3>Hack Mode</h3>
-                                <p class="set-card-desc">A terminal skin for the whole platform: green phosphor accent, monospace type, hard corners and matrix rain. Your saved theme is not lost.</p>
-                            </div>
                             <div class="set-row">
                                 <div class="set-row-info">
-                                    <div class="set-row-title">Enable Hack Mode</div>
-                                    <div class="set-row-desc">Toggle it any time from the pill at the top, the console, or Alt + K.</div>
+                                    <div class="set-row-title">Hack mode</div>
+                                    <div class="set-row-desc">Terminal skin with green accent, mono type and matrix rain.</div>
                                 </div>
                                 <div class="toggle-switch" data-set-toggle="hackMode" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('hackMode')"><div class="toggle-knob"></div></div>
                             </div>
@@ -6449,11 +6347,9 @@
 
                         <div class="set-card">
                             <div class="set-card-head">
-                                <h3>Hack Console</h3>
-                                <p class="set-card-desc">Type <span class="set-kbd">help</span> to list commands. Arrow Up and Down walk your history. Everything runs in your browser.</p>
+                                <h3>Hack console</h3>
                             </div>
                             <div class="hack-console">
-                                <div class="hack-console-bar"><i></i><i></i><i></i><span>borealis://console</span></div>
                                 <div class="hack-console-out" id="hackConsoleOut"></div>
                                 <div class="hack-console-input-row">
                                     <span class="hack-console-prompt">❯</span>
@@ -6473,19 +6369,16 @@
                         <div class="set-card">
                             <div class="set-card-head">
                                 <h3>Effects</h3>
-                                <p class="set-card-desc">Visual and audio tricks layered over the interface.</p>
                             </div>
                             <div class="set-row">
                                 <div class="set-row-info">
-                                    <div class="set-row-title">RGB Cycle</div>
-                                    <div class="set-row-desc">Shift the accent smoothly through every hue.</div>
+                                    <div class="set-row-title">RGB cycle</div>
                                 </div>
                                 <div class="toggle-switch" data-set-toggle="rgb" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('rgb')"><div class="toggle-knob"></div></div>
                             </div>
                             <div class="set-row">
                                 <div class="set-row-info">
-                                    <div class="set-row-title">CRT Scanlines</div>
-                                    <div class="set-row-desc">Horizontal scan lines and a slow sweep, like an old monitor.</div>
+                                    <div class="set-row-title">CRT scanlines</div>
                                 </div>
                                 <div class="toggle-switch" data-set-toggle="scanlines" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('scanlines')"><div class="toggle-knob"></div></div>
                             </div>
@@ -6497,47 +6390,42 @@
                             </div>
                             <div class="set-row">
                                 <div class="set-row-info">
-                                    <div class="set-row-title">Screen Glitch</div>
-                                    <div class="set-row-desc">Short bursts of color tearing and slice shifts every few seconds.</div>
+                                    <div class="set-row-title">Screen glitch</div>
                                 </div>
                                 <div class="toggle-switch" data-set-toggle="glitch" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('glitch')"><div class="toggle-knob"></div></div>
                             </div>
                             <div class="set-row">
                                 <div class="set-row-info">
-                                    <div class="set-row-title">Click Sparks</div>
-                                    <div class="set-row-desc">A burst of particles from the cursor on every click.</div>
+                                    <div class="set-row-title">Click sparks</div>
                                 </div>
                                 <div class="toggle-switch" data-set-toggle="sparks" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('sparks')"><div class="toggle-knob"></div></div>
                             </div>
                             <div class="set-row">
                                 <div class="set-row-info">
-                                    <div class="set-row-title">Keystroke Clicks</div>
-                                    <div class="set-row-desc">Soft mechanical blips while you type.</div>
+                                    <div class="set-row-title">Keystroke clicks</div>
                                 </div>
                                 <div class="toggle-switch" data-set-toggle="keySounds" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('keySounds')"><div class="toggle-knob"></div></div>
                             </div>
                             <div class="set-row">
                                 <div class="set-row-info">
                                     <div class="set-row-title">Cursor</div>
-                                    <div class="set-row-desc">Swap the mouse pointer.</div>
                                 </div>
-                                <select id="set-cursor-select" onchange="setHackCursor(this.value)">
+                                <select id="set-cursor-select" onchange="setHackCursor(this.value)" aria-label="Cursor">
                                     <option value="default">Default</option>
                                     <option value="crosshair">Crosshair</option>
-                                    <option value="neon">Neon Dot</option>
+                                    <option value="neon">Neon dot</option>
                                 </select>
                             </div>
                             <div class="set-row">
                                 <div class="set-row-info">
-                                    <div class="set-row-title">Ambient Background</div>
-                                    <div class="set-row-desc">Animated layer behind the app.</div>
+                                    <div class="set-row-title">Ambient background</div>
                                 </div>
-                                <select id="theme-select" onchange="setAmbientTheme(this.value)">
+                                <select id="theme-select" onchange="setAmbientTheme(this.value)" aria-label="Ambient background">
                                     <option value="none">None</option>
                                     <option value="stars">Stars</option>
                                     <option value="aurora">Aurora</option>
-                                    <option value="matrix">Matrix Rain</option>
-                                    <option value="grid">Neon Grid</option>
+                                    <option value="matrix">Matrix rain</option>
+                                    <option value="grid">Neon grid</option>
                                 </select>
                             </div>
                         </div>
@@ -6545,7 +6433,6 @@
                         <div class="set-card">
                             <div class="set-card-head">
                                 <h3>Custom CSS</h3>
-                                <p class="set-card-desc">Inject your own CSS into the page. It is saved and applied on every load.</p>
                             </div>
                             <textarea id="hackCssInput" spellcheck="false" placeholder="/* example */&#10;.settings-header h2 { color: #39ff14; }"></textarea>
                             <div class="set-btn-row">
@@ -6555,20 +6442,19 @@
                         </div>
                     </div>
 
-                    <!-- 03 STEALTH -->
                     <div class="settings-panel" data-spanel="stealth">
                         <div class="set-card">
                             <div class="set-card-head">
-                                <h3>Tab Cloaker</h3>
-                                <p class="set-card-desc">Change the tab title and favicon. Presets save both. Right-click a preset to delete it.</p>
+                                <h3>Tab cloaker</h3>
+                                <p class="set-card-desc">Right-click a preset to delete it.</p>
                             </div>
                             <div class="set-grid-2">
                                 <div class="input-group">
-                                    <label>Custom Title</label>
-                                    <input type="text" id="cloak-title" placeholder="New Tab" oninput="applyCloak()">
+                                    <label for="cloak-title">Custom title</label>
+                                    <input type="text" id="cloak-title" placeholder="new tab" oninput="applyCloak()">
                                 </div>
                                 <div class="input-group">
-                                    <label>Website URL (for favicon)</label>
+                                    <label for="cloak-icon">Website URL (for favicon)</label>
                                     <input type="text" id="cloak-icon" placeholder="https://classroom.google.com" oninput="applyCloak()">
                                 </div>
                             </div>
@@ -6582,13 +6468,12 @@
 
                         <div class="set-card">
                             <div class="set-card-head">
-                                <h3>Panic Screen</h3>
-                                <p class="set-card-desc">Instantly hides Borealis behind a harmless school page. Press the panic key or click anywhere on the screen to bring Borealis back.</p>
+                                <h3>Panic screen</h3>
                             </div>
                             <div class="set-row">
                                 <div class="set-row-info">
-                                    <div class="set-row-title">Panic Key (Alt + ?)</div>
-                                    <div class="set-row-desc">Works from any page. Click the box, then press a key.</div>
+                                    <div class="set-row-title">Panic key (Alt + ?)</div>
+                                    <div class="set-row-desc">Click the box, then press a key.</div>
                                 </div>
                                 <input type="text" class="shortcut-input" id="sc-panic" style="width:96px;" readonly onclick="captureShortcut('panic')">
                             </div>
@@ -6599,12 +6484,10 @@
                         </div>
                     </div>
 
-                    <!-- 04 NETWORK -->
                     <div class="settings-panel" data-spanel="network">
                         <div class="set-card">
                             <div class="set-card-head">
-                                <h3>WISP Servers</h3>
-                                <p class="set-card-desc">Borealis routes the proxy through these WebSocket servers. Click one to make it active.</p>
+                                <h3>WISP servers</h3>
                             </div>
                             <div class="wisp-current-row">
                                 <span class="wisp-current-label">Active</span>
@@ -6618,7 +6501,7 @@
                             <div class="wisp-controls">
                                 <button class="wisp-test-btn" id="wispTestBtn" onclick="testAllWispServers()">
                                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
-                                    Test All
+                                    Test all
                                 </button>
                                 <span class="wisp-testing" id="wispTesting"></span>
                             </div>
@@ -6634,34 +6517,33 @@
 
                         <div class="set-card">
                             <div class="set-card-head">
-                                <h3>Movie Embed Source</h3>
-                                <p class="set-card-desc">URL template for the movies page. Use <code>{id}</code> for the IMDb id.</p>
+                                <h3>Movie embed source</h3>
+                                <p class="set-card-desc">Use <code>{id}</code> for the IMDb id.</p>
                             </div>
                             <div class="input-group" style="margin-bottom: 0;">
-                                <label>Embed URL</label>
+                                <label for="movie-embed-url">Embed URL</label>
                                 <input type="text" id="movie-embed-url" value="https://vsrc.su/embed/movie/{id}" oninput="movieSaveEmbedProvider()">
                             </div>
                         </div>
                     </div>
 
-                    <!-- 05 SHORTCUTS -->
                     <div class="settings-panel" data-spanel="shortcuts">
                         <div class="set-card">
                             <div class="set-card-head">
-                                <h3>Keyboard Shortcuts</h3>
-                                <p class="set-card-desc">Every shortcut is Alt + a key. Click a box, then press the new key.</p>
+                                <h3>Keyboard shortcuts</h3>
+                                <p class="set-card-desc">Alt + a key. Click a box, then press a new key.</p>
                             </div>
                             <div class="set-grid-2">
                                 <div class="input-group">
-                                    <label>Open Home (Alt + ?)</label>
+                                    <label for="sc-home">Home</label>
                                     <input type="text" class="shortcut-input" id="sc-home" readonly onclick="captureShortcut('home')">
                                 </div>
                                 <div class="input-group">
-                                    <label>Open Games (Alt + ?)</label>
+                                    <label for="sc-games">Games</label>
                                     <input type="text" class="shortcut-input" id="sc-games" readonly onclick="captureShortcut('games')">
                                 </div>
                                 <div class="input-group">
-                                    <label>Open Hack Console (Alt + ?)</label>
+                                    <label for="sc-console">Hack console</label>
                                     <input type="text" class="shortcut-input" id="sc-console" readonly onclick="captureShortcut('console')">
                                 </div>
                             </div>
@@ -6672,7 +6554,6 @@
                         </div>
                     </div>
 
-                    <!-- 06 ABOUT -->
                     <div class="settings-panel" data-spanel="about">
                         <div class="set-card">
                             <div class="set-card-head">
@@ -6685,19 +6566,8 @@
                         </div>
                         <div class="set-card">
                             <div class="set-card-head">
-                                <h3>Power User API</h3>
-                                <p class="set-card-desc">Open the browser console and use <code>window.borealis</code> to drive settings from your own scripts.</p>
-                            </div>
-                            <div class="set-chip-row">
-                                <button type="button" class="set-chip" onclick="hackChip('hack on')">borealis.runCommand('hack on')</button>
-                                <button type="button" class="set-chip" onclick="hackChip('theme #39ff14')">borealis.setAccent('#39ff14')</button>
-                                <button type="button" class="set-chip" onclick="hackChip('rainbow on')">borealis.toggle('rgb')</button>
-                            </div>
-                        </div>
-                        <div class="set-card">
-                            <div class="set-card-head">
-                                <h3>Reset Settings</h3>
-                                <p class="set-card-desc">Clears themes, effects, cloak, shortcuts and network settings on this device. Your account, chats and game favorites stay.</p>
+                                <h3>Reset settings</h3>
+                                <p class="set-card-desc">Account, chats and favorites stay.</p>
                             </div>
                             <div class="set-btn-row">
                                 <button type="button" class="preset-btn set-btn-danger" onclick="resetAllSettings()">Reset all settings</button>
@@ -6708,7 +6578,7 @@
             </div>
         </section>
 
-        <section id="games-content" class="view-section" style="display: none;">
+<section id="games-content" class="view-section" style="display: none;">
             <div class="games-header">
                 <h2>Games</h2>
                 <span class="games-count" id="gamesCount">Loading</span>
@@ -6747,7 +6617,7 @@
             <div class="account-card auth-card" id="account-logged-out">
                 <div class="auth-glow"></div>
                 <div class="auth-brand">
-                    <div class="auth-orb"><span id="auth-orb-letter">B</span></div>
+                    <div class="auth-orb"><span id="auth-orb-letter">b</span></div>
                     <h2 id="auth-title">Welcome back</h2>
                 </div>
                 <div class="auth-main">
@@ -6778,7 +6648,7 @@
 
             <div class="account-card profile-card" id="account-logged-in" style="display: none;">
                 <div class="account-head">
-                    <img id="account-avatar" class="account-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' fill='%23151515'/%3E%3Ctext x='64' y='88' font-family='Arial' font-size='58' fill='%23f4f4f4' text-anchor='middle'%3EB%3C/text%3E%3C/svg%3E" alt="avatar">
+                    <img id="account-avatar" class="account-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' fill='%23151515'/%3E%3Ctext x='64' y='88' font-family='Arial' font-size='58' fill='%23f4f4f4' text-anchor='middle'%3Eb%3C/text%3E%3C/svg%3E" alt="avatar">
                     <div class="account-profile-info">
                         <h2 id="account-display-name">User</h2>
                         <div class="account-meta-row">
@@ -6916,7 +6786,7 @@
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
                         <span class="game-fps-badge" id="gameFpsBadge">0</span>
                     </button>
-                    <button class="game-overlay-toggle" id="vgToggleBtn" onclick="toggleVirtualGamepad()" title="Virtual Gamepad" style="font-size: 15px; opacity: 0.5;">
+                    <button class="game-overlay-toggle" id="vgToggleBtn" onclick="toggleVirtualGamepad()" title="Virtual Gamepad" style="font-size: 17px; opacity: 0.5;">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="3"></rect><circle cx="7" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="17" cy="12" r="1.5"></circle><circle cx="7" cy="12" r="1.5" fill="currentColor"></circle></svg>
                     </button>
                     <button class="zone-control-btn" onclick="fullscreenZone()">Fullscreen</button>
@@ -6933,9 +6803,9 @@
                     </div>
                     <div class="game-overlay-label">Speed</div>
                     <div class="game-overlay-row">
-                        <span style="color:rgba(255,255,255,0.4);font-size:11px">0.25x</span>
+                        <span style="color:rgba(255,255,255,0.4);font-size: 12.5px">0.25x</span>
                         <input type="range" class="game-overlay-slider" id="gameSpeedSlider" min="0.25" max="3" step="0.05" value="1" oninput="setGameSpeed(this.value)">
-                        <span style="color:rgba(255,255,255,0.4);font-size:11px">3x</span>
+                        <span style="color:rgba(255,255,255,0.4);font-size: 12.5px">3x</span>
                     </div>
                     <div class="game-overlay-row">
                         <span class="game-overlay-value" id="gameSpeedDisplay">1.00x</span>
@@ -6951,8 +6821,7 @@
                     </div>
                     <div class="game-overlay-row" style="justify-content:center;margin-top:4px;">
                         <button class="game-overlay-toggle" id="gamepadToggle" onclick="toggleVirtualGamepad()" title="Virtual Gamepad" style="width:auto;padding:4px 12px;gap:6px;">
-                            <span style="font-size:13px;">🎮</span>
-                            <span style="font-size:10px;" id="gamepadToggleLabel">Gamepad</span>
+                            <span style="font-size: 11.5px;" id="gamepadToggleLabel">Gamepad</span>
                         </button>
                     </div>
                 </div>
@@ -7244,22 +7113,6 @@
     <div id="fx-glitch" aria-hidden="true"></div>
     <canvas id="fx-sparks" aria-hidden="true"></canvas>
 
-    <!-- WELCOME TOUR (first visit only) -->
-    <div class="welcome-overlay" id="welcomeOverlay">
-        <div class="welcome-spotlight" id="welcomeSpotlight"></div>
-        <div class="welcome-card" id="welcomeCard" role="dialog" aria-labelledby="welcomeHeading">
-            <div class="welcome-logo">✦</div>
-            <h2 class="welcome-heading" id="welcomeHeading">Welcome to Borealis</h2>
-            <div class="welcome-step-title" id="welcomeStepTitle"></div>
-            <p class="welcome-step-text" id="welcomeStepText"></p>
-            <div class="welcome-dots" id="welcomeDots"></div>
-            <div class="welcome-actions">
-                <button class="welcome-skip" onclick="welcomeTourClose()">Skip</button>
-                <button class="welcome-next" id="welcomeNext" onclick="welcomeTourNext()">Next</button>
-            </div>
-        </div>
-    </div>
-
     <!-- COMMAND PALETTE -->
     <div class="palette-overlay" id="paletteOverlay" onclick="closePalette(event)">
         <div class="palette-modal" onclick="event.stopPropagation()">
@@ -7267,9 +7120,7 @@
                 <svg class="search-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                 <input type="text" id="paletteInput" placeholder="Search games, settings, actions..." autocomplete="off" spellcheck="false">
             </div>
-            <div class="palette-results" id="paletteResults">
-                <div class="palette-empty">Search games, settings, actions...</div>
-            </div>
+            <div class="palette-results" id="paletteResults"></div>
         </div>
     </div>
 
@@ -10957,109 +10808,7 @@
             } catch (e) {}
         }
 
-        /* --- FIRST VISIT TOUR --- */
-        const WELCOME_STEPS = [
-            { title: 'Games', text: 'Click Games to play unblocked games.', target: 'nav-games' },
-            { title: 'Proxy', text: 'Click Proxy to open blocked sites.', target: 'nav-proxy' },
-            { title: 'Chat and apps', text: 'Click Chat to talk to other users.', target: 'nav-chat' },
-            { title: 'Settings', text: 'Click Settings to change the theme and background.', target: 'nav-settings' }
-        ];
-        let welcomeStep = 0;
-        let welcomeBoundTarget = null;
-
-        function welcomeTourRender() {
-            const step = WELCOME_STEPS[welcomeStep];
-            document.getElementById('welcomeStepTitle').textContent = step.title;
-            document.getElementById('welcomeStepText').textContent = step.text;
-            document.getElementById('welcomeDots').innerHTML = WELCOME_STEPS
-                .map((_, i) => '<span class="welcome-dot' + (i === welcomeStep ? ' active' : '') + '"></span>')
-                .join('');
-            document.getElementById('welcomeNext').textContent =
-                welcomeStep === WELCOME_STEPS.length - 1 ? 'Start' : 'Next';
-            welcomeTourPlace();
-        }
-
-        function welcomeTourPlace() {
-            const step = WELCOME_STEPS[welcomeStep];
-            const spot = document.getElementById('welcomeSpotlight');
-            const card = document.getElementById('welcomeCard');
-            const target = step.target ? document.getElementById(step.target) : null;
-
-            if (!target) {
-                spot.style.top = '50%';
-                spot.style.left = '50%';
-                spot.style.width = '0px';
-                spot.style.height = '0px';
-                card.style.left = Math.round((window.innerWidth - card.offsetWidth) / 2) + 'px';
-                card.style.top = Math.round((window.innerHeight - card.offsetHeight) / 2) + 'px';
-                return;
-            }
-
-            const r = target.getBoundingClientRect();
-            const pad = 7;
-            spot.style.top = Math.round(r.top - pad) + 'px';
-            spot.style.left = Math.round(r.left - pad) + 'px';
-            spot.style.width = Math.round(r.width + pad * 2) + 'px';
-            spot.style.height = Math.round(r.height + pad * 2) + 'px';
-
-            const gap = 18;
-            const cw = card.offsetWidth;
-            const ch = card.offsetHeight;
-            const nearBottom = r.top > window.innerHeight * 0.6;
-            let left = nearBottom ? r.left + r.width / 2 - cw / 2 : r.right + gap;
-            let top = nearBottom ? r.top - ch - gap : r.top + r.height / 2 - ch / 2;
-            left = Math.min(Math.max(12, left), window.innerWidth - cw - 12);
-            top = Math.min(Math.max(12, top), window.innerHeight - ch - 12);
-            card.style.left = Math.round(left) + 'px';
-            card.style.top = Math.round(top) + 'px';
-
-            if (welcomeBoundTarget !== target) {
-                if (welcomeBoundTarget) welcomeBoundTarget.removeEventListener('click', welcomeTourNext);
-                welcomeBoundTarget = target;
-                target.addEventListener('click', welcomeTourNext);
-            }
-        }
-
-        function welcomeTourNext() {
-            if (welcomeStep < WELCOME_STEPS.length - 1) {
-                welcomeStep++;
-                welcomeTourRender();
-            } else {
-                welcomeTourClose();
-            }
-        }
-
-        function welcomeTourClose() {
-            localStorage.setItem('borealis_welcome_seen', '1');
-            document.getElementById('welcomeOverlay').classList.remove('open');
-            if (welcomeBoundTarget) {
-                welcomeBoundTarget.removeEventListener('click', welcomeTourNext);
-                welcomeBoundTarget = null;
-            }
-        }
-
-        function welcomeTourBoot() {
-            if (localStorage.getItem('borealis_welcome_seen')) return;
-            welcomeStep = 0;
-            const overlay = document.getElementById('welcomeOverlay');
-            overlay.classList.add('open');
-            welcomeTourRender();
-            setTimeout(() => document.getElementById('welcomeNext').focus(), 50);
-        }
-
-        window.addEventListener('resize', () => {
-            const overlay = document.getElementById('welcomeOverlay');
-            if (overlay && overlay.classList.contains('open')) welcomeTourPlace();
-        });
-
-        document.addEventListener('keydown', e => {
-            const overlay = document.getElementById('welcomeOverlay');
-            if (!overlay || !overlay.classList.contains('open')) return;
-            if (e.key === 'Escape') welcomeTourClose();
-        });
-
         function browserBoot() {
-            welcomeTourBoot();
             startFreshBrowserTabs();
             renderBrowserTabs();
             displayBrowserTab(getBrowserTab());
@@ -11311,7 +11060,7 @@
 
         function borealisAuthPreview() {
             const v = document.getElementById('auth-pseudo').value;
-            document.getElementById('auth-orb-letter').textContent = (v.trim().charAt(0) || 'B').toUpperCase();
+            document.getElementById('auth-orb-letter').textContent = (v.trim().charAt(0) || 'b').toLowerCase();
         }
 
         function borealisAuthStatus(msg, ok) {
@@ -11322,7 +11071,7 @@
         }
 
         function borealisAvatarFor(name) {
-            const ch = (String(name || '?').trim().charAt(0) || '?').toUpperCase();
+            const ch = (String(name || '?').trim().charAt(0) || '?').toLowerCase();
             const svg = "<svg xmlns='http://www.w3.org/2000/svg' width='128' height='128'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#151515'/><stop offset='1' stop-color='#050505'/></linearGradient></defs><rect width='128' height='128' fill='url(#g)'/><text x='64' y='88' font-family='Arial' font-size='60' font-weight='300' fill='#f4f4f4' text-anchor='middle'>" + ch.replace(/[<>&]/g, '') + "</text></svg>";
             return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
         }
@@ -11562,7 +11311,7 @@
                             return;
                         }
                     }
-                    borealisAuthStatus('Account created — welcome, ' + pseudoRaw.trim() + '! ✨', true);
+                    borealisAuthStatus('account created. welcome, ' + pseudoRaw.trim() + '.', true);
                 } else {
                     // Deterministic email: [username]@borealisontop.vercel.app
                     const email = pseudoKey + '@' + BOREALIS_AUTH_DOMAIN;
@@ -11574,7 +11323,7 @@
                             if (legacy && legacy !== email) {
                                 const { error: legacyErr } = await supabase.auth.signInWithPassword({ email: legacy, password });
                                 if (legacyErr) throw legacyErr;
-                                borealisAuthStatus('Welcome back, ' + pseudoKey + '! ✓', true);
+                                borealisAuthStatus('welcome back, ' + pseudoKey + '.', true);
                                 await updateAccountUI();
                                 btn.disabled = false;
                                 return;
@@ -11582,7 +11331,7 @@
                         }
                         throw error;
                     }
-                    borealisAuthStatus('Welcome back, ' + pseudoKey + '! ✓', true);
+                    borealisAuthStatus('welcome back, ' + pseudoKey + '.', true);
                 }
                 borealisAuthGuardClear();
                 await updateAccountUI();
@@ -11648,7 +11397,7 @@
                 loggedIn.style.display = 'block';
                 switchAchTab('profile');
                 document.getElementById('account-display-name').textContent = data.displayName || 'User';
-                document.getElementById('account-email').textContent = borealisIsSyntheticEmail(data.email) ? '✓ pseudo account' : (data.email || '');
+                document.getElementById('account-email').textContent = borealisIsSyntheticEmail(data.email) ? 'pseudo account' : (data.email || '');
                 if (data.avatar) document.getElementById('account-avatar').src = data.avatar;
                 else document.getElementById('account-avatar').src = borealisAvatarFor(data.displayName);
                 var avInput = document.getElementById('account-avatar-input');
@@ -11686,7 +11435,7 @@
             const meta = user.user_metadata || {};
             const displayName = meta.display_name || meta.full_name || meta.preferred_username || meta.pseudo || 'User';
             document.getElementById('account-display-name').textContent = displayName;
-            document.getElementById('account-email').textContent = borealisIsSyntheticEmail(user.email) ? '✓ pseudo account' : (user.email || '');
+            document.getElementById('account-email').textContent = borealisIsSyntheticEmail(user.email) ? 'pseudo account' : (user.email || '');
             let avatar = '';
             try { avatar = await borealisEnsureAvatar(user); } catch (e) {}
             if (!avatar) avatar = meta.avatar_url || borealisAvatarFor(displayName);
@@ -11914,7 +11663,7 @@
 
         // --- CLOAK ---
         function applyCloak() {
-            const title = document.getElementById('cloak-title').value || 'Borealis';
+            const title = document.getElementById('cloak-title').value || 'borealis';
             const iconUrl = document.getElementById('cloak-icon').value;
             document.title = title;
             let link = document.querySelector('link[rel*="icon"]');
@@ -11927,7 +11676,7 @@
         }
 
         function resetToDefaultCloak() {
-            document.getElementById('cloak-title').value = 'Borealis';
+            document.getElementById('cloak-title').value = 'borealis';
             document.getElementById('cloak-icon').value = '';
             applyCloak();
             localStorage.removeItem('borealis_cloak');
@@ -11936,7 +11685,7 @@
 
         function saveAsPreset() {
             const presets = JSON.parse(localStorage.getItem('borealis_cloak_presets') || '[]');
-            const title = document.getElementById('cloak-title').value || 'Borealis';
+            const title = document.getElementById('cloak-title').value || 'borealis';
             const icon = document.getElementById('cloak-icon').value || '';
             presets.push({ title, icon });
             localStorage.setItem('borealis_cloak_presets', JSON.stringify(presets));
@@ -11974,7 +11723,7 @@
         function openAboutBlankCloak() {
             const w = window.open('about:blank', '_blank');
             if (!w) return;
-            w.document.write('<!DOCTYPE html><html><head><title>' + (document.getElementById('cloak-title').value || 'Borealis') + '</title>');
+            w.document.write('<!DOCTYPE html><html><head><title>' + (document.getElementById('cloak-title').value || 'borealis') + '</title>');
             const iconUrl = document.getElementById('cloak-icon').value;
             if (iconUrl) {
                 try { const d = new URL(iconUrl).hostname; w.document.write('<link rel="icon" href="https://www.google.com/s2/favicons?domain=' + d + '&sz=64">'); } catch(e) {}
@@ -11993,7 +11742,7 @@
                 e.stopPropagation();
                 const key = e.key.toUpperCase();
                 if (key.length === 1 || key === 'ESCAPE') {
-                    input.value = key;
+                    input.value = key.toLowerCase();
                     input.dataset.capturing = '';
                     shortcuts[name] = key;
                     localStorage.setItem('borealis_shortcuts', JSON.stringify(shortcuts));
@@ -12860,8 +12609,7 @@
         function bootHackConsole() {
             if (_consoleBooted) return;
             _consoleBooted = true;
-            hackConsoleLog('Borealis Hack Console v2', 'hc-ok');
-            hackConsoleLog('Type "help" for commands. Try "banner".', 'hc-sys');
+            hackConsoleLog('type "help" for commands.', 'hc-sys');
         }
 
         function hackConsoleKey(e) {
@@ -12939,8 +12687,7 @@
                         '  ██████╔╝██║   ██║██████╔╝█████╗  ███████║██║     ██║███████╗',
                         '  ██╔══██╗██║   ██║██╔══██╗██╔══╝  ██╔══██║██║     ██║╚════██║',
                         '  ██████╔╝╚██████╔╝██║  ██║███████╗██║  ██║███████╗██║███████║',
-                        '  ╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚══════╝╚═╝╚══════╝',
-                        '  hackable edition // window.borealis is yours'
+                        '  ╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚══════╝╚═╝╚══════╝'
                     ].join('\n'), 'hc-ok');
                     break;
                 case 'hack': case 'hackmode':
@@ -13023,9 +12770,12 @@
                     applyCustomCssFromInput();
                     say('css applied.', 'hc-ok');
                     break;
-                case 'whoami':
-                    say('operator@borealis  //  root in your own browser', 'hc-ok');
+                case 'whoami': {
+                    var account = getCachedAccount();
+                    var who = account ? (account.displayName || account.display_name || account.pseudo || account.name || '') : '';
+                    say((who || 'guest') + '@borealis', 'hc-ok');
                     break;
+                }
                 case 'date': case 'time':
                     say(new Date().toString());
                     break;
@@ -13034,10 +12784,10 @@
                     say('all hack effects off. theme restored.', 'hc-ok');
                     break;
                 case 'sudo':
-                    say('nice try. you already have root here.', 'hc-ok');
+                    say('not available.', 'hc-err');
                     break;
                 case 'exit': case 'quit':
-                    say('there is no exit. only more settings.', 'hc-sys');
+                    say('close the tab to exit.', 'hc-sys');
                     break;
                 default:
                     say('unknown command: ' + cmd + '  (type "help")', 'hc-err');
@@ -15780,13 +15530,13 @@
         var paletteItems = [];
         var paletteHighlight = -1;
         var paletteGlobalActions = [
-            { id: 'home', name: 'Home', desc: 'Go to homepage', icon: '🏠', action: function() { nav('home'); } },
-            { id: 'games', name: 'Games', desc: 'Browse all games', icon: '🎮', action: function() { nav('games'); } },
-            { id: 'proxy', name: 'Proxy Browser', desc: 'Open the proxy browser', icon: '🌐', action: function() { nav('proxy'); } },
-            { id: 'account', name: 'Account', desc: 'View your profile and achievements', icon: '👤', action: function() { nav('account'); } },
-            { id: 'settings', name: 'Settings', desc: 'Configure Borealis', icon: '⚙️', action: function() { nav('settings'); } },
-            { id: 'download', name: 'Download Page', desc: 'Save Borealis as a file', icon: '💾', action: function() { downloadPage(); } },
-            { id: 'panic', name: 'Trigger Panic Mode', desc: 'Quickly hide the site', icon: '🚨', action: function() { triggerPanic(); } }
+            { id: 'home', name: 'Home', action: function() { nav('home'); } },
+            { id: 'games', name: 'Games', action: function() { nav('games'); } },
+            { id: 'proxy', name: 'Proxy', action: function() { nav('proxy'); } },
+            { id: 'account', name: 'Account', action: function() { nav('account'); } },
+            { id: 'settings', name: 'Settings', action: function() { nav('settings'); } },
+            { id: 'download', name: 'Download page', action: function() { downloadPage(); } },
+            { id: 'panic', name: 'Panic mode', action: function() { triggerPanic(); } }
         ];
 
         function togglePalette() {
@@ -15816,8 +15566,7 @@
             var groups = [];
 
             if (!q) {
-                groups.push({ name: 'Pages', items: paletteGlobalActions.slice(0, 7) });
-                groups.push({ name: 'Actions', items: paletteGlobalActions.slice(7) });
+                groups.push({ name: 'Pages', items: paletteGlobalActions });
                 paletteItems = paletteGlobalActions;
                 renderPaletteGroups(container, groups);
                 return;
@@ -15826,40 +15575,32 @@
             var results = [];
 
             var pageMatches = paletteGlobalActions.filter(function(a) {
-                return a.name.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q);
+                return a.name.toLowerCase().includes(q);
             });
-            if (pageMatches.length) {
-                results.push({ name: 'Pages & Actions', items: pageMatches });
-                pageMatches.forEach(function(m) { results.push({ name: 'Pages & Actions', items: [m] }); });
-                results = [{ name: 'Pages & Actions', items: pageMatches }];
-            }
+            if (pageMatches.length) results.push({ name: 'Pages', items: pageMatches });
 
             var gameMatches = [];
             if (typeof zones !== 'undefined' && zones.length) {
                 for (var gi = 0; gi < zones.length; gi++) {
                     var z = zones[gi];
                     if (z.name && z.name.toLowerCase().includes(q)) {
-                        gameMatches.push({ id: 'game_' + z.id, name: z.name, desc: 'Open game', icon: '🎮', action: function(f) { return function() { openZone(f); }; }(z) });
+                        gameMatches.push({ id: 'game_' + z.id, name: z.name, action: function(f) { return function() { openZone(f); }; }(z) });
                         if (gameMatches.length >= 8) break;
                     }
                 }
-                if (gameMatches.length) {
-                    results.push({ name: 'Games', items: gameMatches });
-                }
+                if (gameMatches.length) results.push({ name: 'Games', items: gameMatches });
             }
 
             var allItems = [];
             for (var ri = 0; ri < results.length; ri++) {
-                for (var rj = 0; rj < results[ri].items.length; rj++) {
-                    allItems.push(results[ri].items[rj]);
-                }
+                for (var rj = 0; rj < results[ri].items.length; rj++) allItems.push(results[ri].items[rj]);
             }
 
             paletteItems = allItems;
             paletteHighlight = -1;
 
             if (allItems.length === 0) {
-                container.innerHTML = '<div class="palette-empty">No results for "' + query + '"</div>';
+                container.innerHTML = '<div class="palette-empty">no results for "' + escapeHtml(query) + '"</div>';
                 return;
             }
 
@@ -15868,18 +15609,15 @@
 
         function renderPaletteGroups(container, groups) {
             var html = '';
+            var hints = { home: shortcuts.home, games: shortcuts.games, panic: shortcuts.panic };
             for (var gi = 0; gi < groups.length; gi++) {
                 var group = groups[gi];
                 html += '<div class="palette-group-header">' + group.name + '</div>';
                 for (var ii = 0; ii < group.items.length; ii++) {
                     var item = group.items[ii];
-                    var hint = '';
-                    if (item.id === 'home') hint = 'Ctrl+Alt+H';
-                    else if (item.id === 'games') hint = 'Ctrl+Alt+G';
-                    else if (item.id === 'panic') hint = 'Ctrl+Alt+P';
+                    var hint = hints[item.id] ? 'alt + ' + hints[item.id].toLowerCase() : '';
                     html += '<div class="palette-item" data-index="' + paletteItems.indexOf(item) + '" onclick="executePaletteItem(' + paletteItems.indexOf(item) + ')">';
-                    html += '<div class="palette-item-icon">' + (item.icon || '→') + '</div>';
-                    html += '<div class="palette-item-info"><div class="palette-item-name">' + item.name + '</div><div class="palette-item-desc">' + (item.desc || '') + '</div></div>';
+                    html += '<div class="palette-item-info"><div class="palette-item-name">' + item.name + '</div></div>';
                     if (hint) html += '<div class="palette-item-hint">' + hint + '</div>';
                     html += '</div>';
                 }
@@ -16053,7 +15791,7 @@
                 var def = ACHIEVEMENT_DEFS[i];
                 var unlocked = ach[def.id];
                 var cls = unlocked ? 'ach-card unlocked' : 'ach-card locked';
-                var statusText = unlocked ? '✦ Unlocked' : '🔒 Locked';
+                var statusText = unlocked ? 'unlocked' : 'locked';
                 html += '<div class="' + cls + '">';
                 html += '<div class="ach-icon">' + def.icon + '</div>';
                 html += '<div class="ach-info"><div class="ach-name">' + def.name + '</div><div class="ach-desc">' + def.desc + '</div><div class="ach-status">' + statusText + '</div></div>';
