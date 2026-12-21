@@ -6685,6 +6685,13 @@
                                 <button class="preset-btn" id="copyIdBtn" onclick="borealisCopyId()">Copy</button>
                             </div>
                         </div>
+                        <div class="account-field">
+                            <label for="account-saves-status">Game saves</label>
+                            <div class="account-input-row">
+                                <input type="text" id="account-saves-status" value="on — saves sync with your account" disabled="">
+                                <button class="preset-btn" id="account-saves-sync-btn" onclick="gameSavesSyncNow()">Sync</button>
+                            </div>
+                        </div>
                     </div>
                     <a class="account-admin-link" id="account-admin-link" href="/admin/" style="display: none;">Open Admin Panel</a>
                 </div>
@@ -11350,6 +11357,7 @@
             setAccountAdminLink(false);
             borealisClearSessionCookies();
             supabase.auth.signOut().catch(() => {});
+            if (typeof gameSavesOnAuthChange === 'function') gameSavesOnAuthChange(null);
             // Force logged-out UI immediately (don't wait for signOut or getSession)
             var lo = document.getElementById('account-logged-out');
             var li = document.getElementById('account-logged-in');
@@ -11424,6 +11432,7 @@
                 setAccountAdminLink(false);
                 loggedOut.style.display = '';
                 loggedIn.style.display = 'none';
+                if (typeof gameSavesOnAuthChange === 'function') gameSavesOnAuthChange(null);
                 refreshChatGate();
                 return;
             }
@@ -11463,6 +11472,7 @@
             if (currentPage === 'chat') fetchChatMessages(true);
             refreshChatGate();
             if (typeof updateOwnStatus === 'function') updateOwnStatus();
+            if (typeof gameSavesOnAuthChange === 'function') gameSavesOnAuthChange(user);
         }
 
         async function updateDisplayName() {
@@ -13412,12 +13422,146 @@
             }
         }
 
-        function injectGameControls(html, baseUrl) {
-            // Injects only the Borealis control script (FPS / speed / volume overlay) plus a
-            // <base> tag so the game's relative assets resolve against its jsdelivr URL.
+        function gameStorageShimScript(saveKey) {
+            // Runs first inside the game frame. It maps localStorage keys and IndexedDB
+            // names into the game's own gsv:<key>: space on the Borealis origin, so two
+            // games never share storage and the account sync can capture one game's data.
+            return '<script>(' + function(key) {
+                var PRE = 'gsv:' + String(key) + ':';
+                var OFF = PRE + '!off';
+                try {
+                    var raw = window.localStorage;
+                    function shimKeys() {
+                        var ks = [];
+                        try {
+                            for (var i = 0; i < raw.length; i++) {
+                                var k = raw.key(i);
+                                if (typeof k === 'string' && k.indexOf(PRE) === 0) {
+                                    var rest = k.slice(PRE.length);
+                                    if (rest && rest.charAt(0) !== '!') ks.push(rest);
+                                }
+                            }
+                        } catch (e) {}
+                        return ks;
+                    }
+                    function legacyOff() {
+                        try { return raw.getItem(OFF) === '1'; } catch (e) { return true; }
+                    }
+                    function lsGet(k) {
+                        k = String(k);
+                        try {
+                            var v = raw.getItem(PRE + k);
+                            if (v !== null) return v;
+                            if (!legacyOff()) return raw.getItem(k);
+                        } catch (e) {}
+                        return null;
+                    }
+                    function lsSet(k, v) {
+                        k = String(k); v = String(v);
+                        try {
+                            raw.setItem(PRE + k, v);
+                            if (k.charAt(0) !== '!') raw.removeItem(k);
+                        } catch (e) {}
+                    }
+                    function lsRemove(k) {
+                        k = String(k);
+                        try { raw.removeItem(PRE + k); raw.removeItem(k); } catch (e) {}
+                    }
+                    function lsClear() {
+                        try {
+                            var ks = shimKeys();
+                            for (var i = 0; i < ks.length; i++) raw.removeItem(PRE + ks[i]);
+                            raw.setItem(OFF, '1');
+                        } catch (e) {}
+                    }
+                    var api = {
+                        getItem: function(k) { return lsGet(k); },
+                        setItem: function(k, v) { lsSet(k, v); },
+                        removeItem: function(k) { lsRemove(k); },
+                        clear: function() { lsClear(); },
+                        key: function(i) { var ks = shimKeys(); i = Number(i); return (i >= 0 && i < ks.length) ? ks[i] : null; }
+                    };
+                    Object.defineProperty(api, 'length', { get: function() { return shimKeys().length; }, enumerable: false, configurable: true });
+                    var proxy = new Proxy(api, {
+                        get: function(t, prop) {
+                            if (typeof prop === 'symbol') return t[prop];
+                            if (prop === 'length') return t.length;
+                            if (Object.prototype.hasOwnProperty.call(t, prop)) return t[prop];
+                            var v = lsGet(prop);
+                            return v === null ? undefined : v;
+                        },
+                        set: function(t, prop, val) {
+                            if (typeof prop === 'symbol' || prop === 'length') return true;
+                            lsSet(prop, val);
+                            return true;
+                        },
+                        has: function(t, prop) {
+                            if (typeof prop === 'symbol') return false;
+                            if (Object.prototype.hasOwnProperty.call(t, prop)) return true;
+                            return lsGet(prop) !== null;
+                        },
+                        deleteProperty: function(t, prop) {
+                            if (typeof prop === 'symbol') return true;
+                            lsRemove(prop);
+                            return true;
+                        },
+                        ownKeys: function() { return shimKeys(); },
+                        getOwnPropertyDescriptor: function(t, prop) {
+                            if (typeof prop === 'symbol') return undefined;
+                            if (Object.prototype.hasOwnProperty.call(t, prop)) return Object.getOwnPropertyDescriptor(t, prop);
+                            var v = lsGet(prop);
+                            if (v === null) return undefined;
+                            return { value: v, writable: true, enumerable: true, configurable: true };
+                        }
+                    });
+                    try { Object.defineProperty(window, 'localStorage', { get: function() { return proxy; }, configurable: true }); }
+                    catch (e) { try { window.localStorage = proxy; } catch (e2) {} }
+                } catch (e) {}
+                try {
+                    var realIDB = window.indexedDB;
+                    if (realIDB) {
+                        var idbProxy = new Proxy(realIDB, {
+                            get: function(t, prop) {
+                                if (prop === 'open') {
+                                    return function(name, version) {
+                                        var full = PRE + String(name);
+                                        if (arguments.length > 1 && version !== undefined) return t.open(full, version);
+                                        return t.open(full);
+                                    };
+                                }
+                                if (prop === 'deleteDatabase') {
+                                    return function(name) { return t.deleteDatabase(PRE + String(name)); };
+                                }
+                                if (prop === 'databases') {
+                                    return function() {
+                                        if (typeof t.databases !== 'function') return Promise.resolve([]);
+                                        return t.databases().then(function(list) {
+                                            var out = [];
+                                            for (var i = 0; i < list.length; i++) {
+                                                var n = list[i] && list[i].name;
+                                                if (typeof n === 'string' && n.indexOf(PRE) === 0) out.push({ name: n.slice(PRE.length), version: list[i].version });
+                                            }
+                                            return out;
+                                        });
+                                    };
+                                }
+                                var v = t[prop];
+                                return typeof v === 'function' ? v.bind(t) : v;
+                            }
+                        });
+                        try { Object.defineProperty(window, 'indexedDB', { get: function() { return idbProxy; }, configurable: true }); }
+                        catch (e) { try { window.indexedDB = idbProxy; } catch (e2) {} }
+                    }
+                } catch (e) {}
+            }.toString() + ')(' + JSON.stringify(String(saveKey || '')) + ');<\/script>';
+        }
+
+        function injectGameControls(html, baseUrl, saveKey) {
+            // Injects the Borealis storage shim + control script (FPS / speed / volume overlay)
+            // plus a <base> tag so the game's relative assets resolve against its jsdelivr URL.
             // No sanitization, no ad filtering: games load exactly as the provider ships them.
 
-            var controlScript = '<script>' +
+            var controlScript = (saveKey ? gameStorageShimScript(saveKey) : '') + '<script>' +
                 '(' + function() {
                     var _spd = 1;
                     var _vol = 1;
@@ -13587,6 +13731,721 @@
             return String(file.id || '') + '|' + String(file.url || '');
         }
 
+        // --- GAME SAVES (per-game storage on this origin + account sync) ---
+        var GAME_SAVE_PREFIX = 'gsv:';
+        var GAME_SAVE_META_KEY = 'gsv.meta.v1';
+        var _gameSaveActiveKey = null;
+        var _gameSaveTimer = null;
+        var _gameSaveSyncUser = null;
+        var _gameSaveBusy = {};
+        var _gameSaveStatus = 'off';
+        var _gameSaveStatusDetail = '';
+
+        function gameSaveKeyFor(file) {
+            var id = (file && file.id != null) ? String(file.id) : '';
+            if (/^[0-9]+$/.test(id)) return 'g' + id;
+            var url = String((file && file.url) || '');
+            var h = 2166136261;
+            for (var i = 0; i < url.length; i++) {
+                h ^= url.charCodeAt(i);
+                h = Math.imul(h, 16777619) >>> 0;
+            }
+            return 'u' + h.toString(36);
+        }
+
+        function gameSavesMetaAll() {
+            try {
+                var m = JSON.parse(localStorage.getItem(GAME_SAVE_META_KEY) || '{}');
+                return (m && typeof m === 'object') ? m : {};
+            } catch (e) { return {}; }
+        }
+
+        function gameSavesMetaGet(key) {
+            var m = gameSavesMetaAll()[key];
+            return (m && typeof m === 'object') ? m : null;
+        }
+
+        function gameSavesMetaSet(key, meta) {
+            var all = gameSavesMetaAll();
+            if (meta === null) delete all[key];
+            else all[key] = meta;
+            try { localStorage.setItem(GAME_SAVE_META_KEY, JSON.stringify(all)); } catch (e) {}
+        }
+
+        function gameSavesB64(bytes) {
+            var s = '';
+            for (var i = 0; i < bytes.length; i += 0x8000) {
+                s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+            }
+            return btoa(s);
+        }
+
+        function gameSavesUnb64(b64) {
+            var s = atob(b64 || '');
+            var out = new Uint8Array(s.length);
+            for (var i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+            return out;
+        }
+
+        async function gameSavesEncode(value, seen) {
+            if (value === null) return null;
+            var t = typeof value;
+            if (t === 'string' || t === 'boolean') return value;
+            if (t === 'number') {
+                if (value !== value) return { $: 'num', v: 'NaN' };
+                if (value === Infinity) return { $: 'num', v: 'Infinity' };
+                if (value === -Infinity) return { $: 'num', v: '-Infinity' };
+                return value;
+            }
+            if (t === 'undefined' || t === 'function' || t === 'symbol') return { $: 'undef' };
+            if (t === 'bigint') return { $: 'bigint', v: String(value) };
+            if (seen.map.has(value)) return { $: 'ref', v: seen.map.get(value) };
+            if (value instanceof Date) return { $: 'date', v: value.getTime() };
+            if (value instanceof RegExp) return { $: 're', s: value.source, f: value.flags };
+            if (typeof ArrayBuffer !== 'undefined' && value instanceof ArrayBuffer) {
+                return { $: 'ab', v: gameSavesB64(new Uint8Array(value)) };
+            }
+            if (typeof Blob !== 'undefined' && value instanceof Blob) {
+                var buf = new Uint8Array(await value.arrayBuffer());
+                var b64 = gameSavesB64(buf);
+                if (typeof File !== 'undefined' && value instanceof File) {
+                    return { $: 'file', n: value.name, t: value.type, lm: value.lastModified, v: b64 };
+                }
+                return { $: 'blob', t: value.type, v: b64 };
+            }
+            if (ArrayBuffer.isView(value)) {
+                var ctor = (value.constructor && value.constructor.name) || 'Uint8Array';
+                var view = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+                return { $: 'view', c: ctor, v: gameSavesB64(view) };
+            }
+            var id = ++seen.n;
+            seen.map.set(value, id);
+            if (Array.isArray(value)) {
+                var arr = [];
+                for (var i = 0; i < value.length; i++) arr.push(await gameSavesEncode(value[i], seen));
+                return { $: 'arr', i: id, v: arr };
+            }
+            if (value instanceof Map) {
+                var pairs = [];
+                value.forEach(function(v, k) { pairs.push([k, v]); });
+                var ep = [];
+                for (var p = 0; p < pairs.length; p++) {
+                    ep.push([await gameSavesEncode(pairs[p][0], seen), await gameSavesEncode(pairs[p][1], seen)]);
+                }
+                return { $: 'map', i: id, v: ep };
+            }
+            if (value instanceof Set) {
+                var items = [];
+                value.forEach(function(v) { items.push(v); });
+                var ei = [];
+                for (var s = 0; s < items.length; s++) ei.push(await gameSavesEncode(items[s], seen));
+                return { $: 'set', i: id, v: ei };
+            }
+            var obj = {};
+            var keys = Object.keys(value);
+            for (var k = 0; k < keys.length; k++) {
+                var key = keys[k];
+                var enc;
+                try { enc = await gameSavesEncode(value[key], seen); }
+                catch (e) { enc = { $: 'undef' }; }
+                obj[key] = enc;
+            }
+            return { $: 'obj', i: id, v: obj };
+        }
+
+        function gameSavesDecode(enc, refs) {
+            if (enc === null || typeof enc !== 'object') return enc;
+            switch (enc.$) {
+                case 'undef': return undefined;
+                case 'num': return enc.v === 'NaN' ? NaN : (enc.v === 'Infinity' ? Infinity : -Infinity);
+                case 'bigint': try { return typeof BigInt === 'function' ? BigInt(enc.v) : Number(enc.v); } catch (e) { return 0; }
+                case 'date': return new Date(enc.v);
+                case 're': try { return new RegExp(enc.s, enc.f); } catch (e) { return new RegExp(''); }
+                case 'ab': return gameSavesUnb64(enc.v).buffer;
+                case 'blob': try { return new Blob([gameSavesUnb64(enc.v)], { type: enc.t || '' }); } catch (e) { return new Blob([]); }
+                case 'file':
+                    try { return new File([gameSavesUnb64(enc.v)], enc.n || 'file', { type: enc.t || '', lastModified: enc.lm || Date.now() }); }
+                    catch (e) { return new Blob([gameSavesUnb64(enc.v)], { type: enc.t || '' }); }
+                case 'view': {
+                    var vb = gameSavesUnb64(enc.v).buffer;
+                    if (enc.c === 'DataView') return new DataView(vb);
+                    var C = (typeof window !== 'undefined' && window[enc.c]) || (typeof globalThis !== 'undefined' && globalThis[enc.c]);
+                    try { return C ? new C(vb) : new Uint8Array(vb); } catch (e) { return new Uint8Array(vb); }
+                }
+                case 'ref': return refs[enc.v];
+                case 'arr': {
+                    var a = [];
+                    refs[enc.i] = a;
+                    for (var i = 0; i < enc.v.length; i++) a.push(gameSavesDecode(enc.v[i], refs));
+                    return a;
+                }
+                case 'obj': {
+                    var o = {};
+                    refs[enc.i] = o;
+                    var ks = Object.keys(enc.v || {});
+                    for (var k = 0; k < ks.length; k++) {
+                        Object.defineProperty(o, ks[k], { value: gameSavesDecode(enc.v[ks[k]], refs), enumerable: true, writable: true, configurable: true });
+                    }
+                    return o;
+                }
+                case 'map': {
+                    var m = new Map();
+                    refs[enc.i] = m;
+                    for (var p = 0; p < enc.v.length; p++) m.set(gameSavesDecode(enc.v[p][0], refs), gameSavesDecode(enc.v[p][1], refs));
+                    return m;
+                }
+                case 'set': {
+                    var st = new Set();
+                    refs[enc.i] = st;
+                    for (var s = 0; s < enc.v.length; s++) st.add(gameSavesDecode(enc.v[s], refs));
+                    return st;
+                }
+            }
+            return undefined;
+        }
+
+        function gameSavesIdbOpen(name, version) {
+            return new Promise(function(resolve, reject) {
+                try {
+                    var req = (version === undefined || version === null) ? indexedDB.open(name) : indexedDB.open(name, version);
+                    req.onsuccess = function() { resolve(req.result); };
+                    req.onerror = function() { reject(req.error || new Error('IndexedDB open failed')); };
+                    req.onblocked = function() { reject(new Error('IndexedDB blocked')); };
+                } catch (e) { reject(e); }
+            });
+        }
+
+        function gameSavesIdbDelete(name) {
+            return new Promise(function(resolve) {
+                try {
+                    var req = indexedDB.deleteDatabase(name);
+                    req.onsuccess = function() { resolve(); };
+                    req.onerror = function() { resolve(); };
+                    req.onblocked = function() { resolve(); };
+                } catch (e) { resolve(); }
+            });
+        }
+
+        function gameSavesIdbNames() {
+            if (!window.indexedDB || typeof indexedDB.databases !== 'function') return Promise.resolve([]);
+            return indexedDB.databases().then(function(list) {
+                var names = [];
+                for (var i = 0; i < (list || []).length; i++) {
+                    if (list[i] && typeof list[i].name === 'string') names.push(list[i].name);
+                }
+                return names;
+            }).catch(function() { return []; });
+        }
+
+        async function gameSavesIdbDump(name) {
+            var db = await gameSavesIdbOpen(name);
+            try {
+                var snap = { v: db.version, stores: {} };
+                var names = [];
+                for (var i = 0; i < db.objectStoreNames.length; i++) names.push(db.objectStoreNames[i]);
+                names.sort();
+                for (var n = 0; n < names.length; n++) {
+                    var sname = names[n];
+                    var tx = db.transaction(sname, 'readonly');
+                    var store = tx.objectStore(sname);
+                    var idxNames = [];
+                    for (var j = 0; j < store.indexNames.length; j++) idxNames.push(store.indexNames[j]);
+                    idxNames.sort();
+                    var indexes = {};
+                    for (var x = 0; x < idxNames.length; x++) {
+                        var idx = store.index(idxNames[x]);
+                        indexes[idxNames[x]] = { keyPath: idx.keyPath, unique: !!idx.unique, multiEntry: !!idx.multiEntry };
+                    }
+                    var meta = {
+                        keyPath: store.keyPath == null ? null : store.keyPath,
+                        autoIncrement: !!store.autoIncrement,
+                        indexes: indexes,
+                        records: []
+                    };
+                    var raw = [];
+                    await new Promise(function(resolve, reject) {
+                        var req = store.openCursor();
+                        req.onerror = function() { reject(req.error); };
+                        req.onsuccess = function() {
+                            var cur = req.result;
+                            if (cur) { raw.push({ k: cur.primaryKey, v: cur.value }); cur.continue(); }
+                            else resolve();
+                        };
+                    });
+                    for (var r = 0; r < raw.length; r++) {
+                        var rec = {};
+                        if (meta.keyPath === null) rec.k = await gameSavesEncode(raw[r].k, { map: new WeakMap(), n: 0 });
+                        rec.v = await gameSavesEncode(raw[r].v, { map: new WeakMap(), n: 0 });
+                        meta.records.push(rec);
+                    }
+                    snap.stores[sname] = meta;
+                }
+                return snap;
+            } finally {
+                try { db.close(); } catch (e) {}
+            }
+        }
+
+        function gameSavesIdbRestore(name, snap) {
+            return gameSavesIdbDelete(name).then(function() {
+                if (!snap || typeof snap !== 'object') return;
+                var stores = snap.stores || {};
+                var storeNames = Object.keys(stores).sort();
+                var version = Math.max(1, parseInt(snap.v, 10) || 1);
+                return new Promise(function(resolve, reject) {
+                    var req;
+                    try { req = indexedDB.open(name, version); } catch (e) { reject(e); return; }
+                    req.onupgradeneeded = function() {
+                        var db = req.result;
+                        for (var i = 0; i < storeNames.length; i++) {
+                            var sname = storeNames[i];
+                            var meta = stores[sname] || {};
+                            var opts = {};
+                            if (meta.keyPath !== null && meta.keyPath !== undefined) opts.keyPath = meta.keyPath;
+                            if (meta.autoIncrement) opts.autoIncrement = true;
+                            var store;
+                            try { store = db.createObjectStore(sname, opts); } catch (e) { continue; }
+                            var idxNames = Object.keys(meta.indexes || {});
+                            for (var j = 0; j < idxNames.length; j++) {
+                                var im = meta.indexes[idxNames[j]] || {};
+                                try { store.createIndex(idxNames[j], im.keyPath, { unique: !!im.unique, multiEntry: !!im.multiEntry }); } catch (e) {}
+                            }
+                        }
+                    };
+                    req.onerror = function() { reject(req.error || new Error('IndexedDB restore failed')); };
+                    req.onblocked = function() { reject(new Error('IndexedDB blocked')); };
+                    req.onsuccess = function() {
+                        var db = req.result;
+                        try {
+                            if (!storeNames.length) { db.close(); resolve(); return; }
+                            var tx = db.transaction(storeNames, 'readwrite');
+                            for (var i = 0; i < storeNames.length; i++) {
+                                var sname = storeNames[i];
+                                var meta = stores[sname] || {};
+                                var store = tx.objectStore(sname);
+                                var records = meta.records || [];
+                                for (var r = 0; r < records.length; r++) {
+                                    var rec = records[r] || {};
+                                    try {
+                                        var val = gameSavesDecode(rec.v, []);
+                                        if (meta.keyPath === null || meta.keyPath === undefined) store.put(val, gameSavesDecode(rec.k, []));
+                                        else store.put(val);
+                                    } catch (e) {}
+                                }
+                            }
+                            tx.oncomplete = function() { try { db.close(); } catch (e) {} resolve(); };
+                            tx.onerror = function() { try { db.close(); } catch (e) {} reject(tx.error); };
+                            tx.onabort = function() { try { db.close(); } catch (e) {} reject(tx.error); };
+                        } catch (e) { try { db.close(); } catch (e2) {} reject(e); }
+                    };
+                });
+            });
+        }
+
+        async function gameSavesReadLocal(saveKey) {
+            var prefix = GAME_SAVE_PREFIX + saveKey + ':';
+            var ls = {};
+            try {
+                var names = [];
+                for (var i = 0; i < localStorage.length; i++) {
+                    var k = localStorage.key(i);
+                    if (typeof k === 'string' && k.indexOf(prefix) === 0) {
+                        var rel = k.slice(prefix.length);
+                        if (rel && rel.charAt(0) !== '!') names.push(rel);
+                    }
+                }
+                names.sort();
+                for (var n = 0; n < names.length; n++) {
+                    var v = localStorage.getItem(prefix + names[n]);
+                    if (v !== null) ls[names[n]] = v;
+                }
+            } catch (e) {}
+            var idb = {};
+            try {
+                var dbNames = (await gameSavesIdbNames()).filter(function(x) { return x.indexOf(prefix) === 0; }).sort();
+                for (var d = 0; d < dbNames.length; d++) {
+                    var relName = dbNames[d].slice(prefix.length);
+                    if (!relName) continue;
+                    try { idb[relName] = await gameSavesIdbDump(dbNames[d]); } catch (e) {}
+                }
+            } catch (e) {}
+            return { v: 1, ls: ls, idb: idb };
+        }
+
+        function gameSavesEmpty(snap) {
+            if (!snap) return true;
+            if (Object.keys(snap.ls || {}).length) return false;
+            var idb = snap.idb || {};
+            var names = Object.keys(idb);
+            for (var i = 0; i < names.length; i++) {
+                var stores = (idb[names[i]] && idb[names[i]].stores) || {};
+                var sn = Object.keys(stores);
+                for (var j = 0; j < sn.length; j++) {
+                    if ((stores[sn[j]].records || []).length) return false;
+                }
+            }
+            return true;
+        }
+
+        function gameSavesHash(str) {
+            var h1 = 0x811c9dc5, h2 = 0x01000193;
+            for (var i = 0; i < str.length; i++) {
+                var c = str.charCodeAt(i);
+                h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+                h2 = (Math.imul(h2 + c, 0x85ebca6b) ^ (h2 >>> 13)) >>> 0;
+            }
+            return h1.toString(36) + '.' + h2.toString(36) + '.' + str.length.toString(36);
+        }
+
+        async function gameSavesApplyLocal(saveKey, snap) {
+            var prefix = GAME_SAVE_PREFIX + saveKey + ':';
+            snap = snap || { v: 1, ls: {}, idb: {} };
+            try {
+                var rm = [];
+                for (var i = 0; i < localStorage.length; i++) {
+                    var k = localStorage.key(i);
+                    if (typeof k === 'string' && k.indexOf(prefix) === 0) rm.push(k);
+                }
+                for (var r = 0; r < rm.length; r++) localStorage.removeItem(rm[r]);
+                var ls = snap.ls || {};
+                var ks = Object.keys(ls).sort();
+                for (var s = 0; s < ks.length; s++) localStorage.setItem(prefix + ks[s], String(ls[ks[s]]));
+                localStorage.setItem(prefix + '!off', '1');
+            } catch (e) {}
+            try {
+                var want = snap.idb || {};
+                var have = (await gameSavesIdbNames()).filter(function(x) { return x.indexOf(prefix) === 0; });
+                for (var h = 0; h < have.length; h++) {
+                    var rel = have[h].slice(prefix.length);
+                    if (!Object.prototype.hasOwnProperty.call(want, rel)) await gameSavesIdbDelete(have[h]);
+                }
+                var names = Object.keys(want).sort();
+                for (var d = 0; d < names.length; d++) {
+                    await gameSavesIdbRestore(prefix + names[d], want[names[d]]);
+                }
+            } catch (e) {}
+        }
+
+        async function gameSavesPack(snap) {
+            var json = JSON.stringify(snap);
+            if (json.length > 512 && typeof CompressionStream === 'function' && typeof DecompressionStream === 'function' && typeof Blob === 'function' && typeof Response === 'function') {
+                try {
+                    var buf = await new Response(new Blob([json]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+                    return { v: 1, enc: 'gzip', data: gameSavesB64(new Uint8Array(buf)) };
+                } catch (e) {}
+            }
+            return { v: 1, enc: 'json', data: json };
+        }
+
+        async function gameSavesUnpack(packed) {
+            if (!packed || typeof packed !== 'object') return null;
+            var snap = null;
+            if (packed.enc === 'json') {
+                snap = JSON.parse(packed.data);
+            } else if (packed.enc === 'gzip') {
+                if (typeof DecompressionStream !== 'function') throw new Error('This browser cannot open compressed saves.');
+                var bytes = gameSavesUnb64(packed.data);
+                var buf = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+                snap = JSON.parse(new TextDecoder().decode(buf));
+            }
+            return (snap && typeof snap === 'object') ? snap : null;
+        }
+
+        async function gameSavesPush(key, snap, sig, meta) {
+            var uid = await getCurrentUserId();
+            if (!uid) return false;
+            gameSavesSetStatus('syncing');
+            try {
+                var sb = getSupabase();
+                if (!sb) throw new Error('Account service not loaded.');
+                var packed = await gameSavesPack(snap);
+                var res = await sb.from('game_saves')
+                    .upsert({ user_id: uid, game_key: key, data: packed }, { onConflict: 'user_id,game_key' })
+                    .select('updated_at').single();
+                if (res.error) throw res.error;
+                var cloudAt = Date.parse(res.data && res.data.updated_at) || Date.now();
+                var cur = gameSavesMetaGet(key) || meta || {};
+                cur.owner = uid;
+                cur.cloudAt = cloudAt;
+                if ((cur.sig || sig) === sig) {
+                    cur.sig = sig;
+                    cur.dirty = false;
+                }
+                if (!cur.updatedAt) cur.updatedAt = Date.now();
+                delete cur.error;
+                gameSavesMetaSet(key, cur);
+                gameSavesSetStatus('synced');
+                return true;
+            } catch (e) {
+                var m = gameSavesMetaGet(key) || meta || {};
+                m.owner = m.owner || '';
+                m.dirty = true;
+                m.sig = sig;
+                m.error = (e && e.message) ? e.message : String(e);
+                gameSavesMetaSet(key, m);
+                console.warn('Game save upload failed:', key, m.error);
+                gameSavesSetStatus('error', 'a save could not upload yet — it is kept on this device');
+                return false;
+            }
+        }
+
+        async function gameSavesFetchAll(uid) {
+            var sb = getSupabase();
+            if (!sb) throw new Error('Account service not loaded.');
+            var res = await sb.from('game_saves').select('game_key, data, updated_at').eq('user_id', uid);
+            if (res.error) throw res.error;
+            return res.data || [];
+        }
+
+        async function gameSavesFetchOne(uid, key) {
+            var sb = getSupabase();
+            if (!sb) throw new Error('Account service not loaded.');
+            var res = await sb.from('game_saves').select('game_key, data, updated_at').eq('user_id', uid).eq('game_key', key).maybeSingle();
+            if (res.error) throw res.error;
+            return res.data || null;
+        }
+
+        function gameSavesFlush(key, opts) {
+            if (!key) return Promise.resolve();
+            var prev = _gameSaveBusy[key] || Promise.resolve();
+            var next = prev.catch(function() {}).then(function() { return gameSavesFlushRun(key, opts); });
+            _gameSaveBusy[key] = next.catch(function() {});
+            return next;
+        }
+
+        async function gameSavesFlushRun(key) {
+            try {
+                var uid = await getCurrentUserId();
+                var snap = await gameSavesReadLocal(key);
+                var sig = gameSavesHash(JSON.stringify(snap));
+                var meta = gameSavesMetaGet(key);
+                var empty = gameSavesEmpty(snap);
+                if (!meta) {
+                    if (empty) return;
+                    meta = { owner: uid || '', updatedAt: Date.now(), cloudAt: 0, dirty: true, sig: sig };
+                } else if (meta.sig !== sig) {
+                    meta.sig = sig;
+                    meta.dirty = true;
+                    meta.updatedAt = Date.now();
+                    delete meta.error;
+                }
+                gameSavesMetaSet(key, meta);
+                if (!uid || !meta.dirty) return;
+                if (meta.owner && meta.owner !== uid) return;
+                await gameSavesPush(key, snap, sig, meta);
+            } catch (e) {
+                console.warn('Game save capture failed:', key, e && e.message ? e.message : e);
+            }
+        }
+
+        function gameSavesReconcile(key, cloudRow) {
+            var guard = key + ':r';
+            if (_gameSaveBusy[guard]) return _gameSaveBusy[guard];
+            var p = (async function() {
+                try {
+                    var uid = await getCurrentUserId();
+                    var meta = gameSavesMetaGet(key);
+                    var snap = await gameSavesReadLocal(key);
+                    var sig = gameSavesHash(JSON.stringify(snap));
+                    var empty = gameSavesEmpty(snap);
+                    if (!uid) {
+                        if (!meta && !empty) {
+                            gameSavesMetaSet(key, { owner: '', updatedAt: Date.now(), cloudAt: 0, dirty: true, sig: sig });
+                        } else if (meta && meta.sig !== sig) {
+                            meta.sig = sig;
+                            meta.dirty = true;
+                            meta.updatedAt = Date.now();
+                            gameSavesMetaSet(key, meta);
+                        }
+                        gameSavesUpdateAccountStatus();
+                        return;
+                    }
+                    if (cloudRow === undefined) {
+                        try {
+                            cloudRow = await gameSavesFetchOne(uid, key);
+                        } catch (e) {
+                            console.warn('Game save fetch failed:', key, e && e.message ? e.message : e);
+                            gameSavesSetStatus('error', 'cloud saves are not reachable right now');
+                            return;
+                        }
+                    }
+                    if (!cloudRow) {
+                        if (meta && meta.owner && meta.owner !== uid) {
+                            await gameSavesApplyLocal(key, null);
+                            gameSavesMetaSet(key, { owner: uid, updatedAt: 0, cloudAt: 0, dirty: false, sig: gameSavesHash(JSON.stringify({ v: 1, ls: {}, idb: {} })) });
+                            return;
+                        }
+                        if (!empty) {
+                            var m = meta || { owner: uid, updatedAt: Date.now(), cloudAt: 0, dirty: true, sig: sig };
+                            m.owner = uid;
+                            m.dirty = true;
+                            m.sig = sig;
+                            if (!m.updatedAt) m.updatedAt = Date.now();
+                            gameSavesMetaSet(key, m);
+                            await gameSavesPush(key, snap, sig, m);
+                        }
+                        return;
+                    }
+                    var cloudAt = Date.parse(cloudRow.updated_at) || 0;
+                    var cloudSnap = null;
+                    try { cloudSnap = await gameSavesUnpack(cloudRow.data); }
+                    catch (e) { console.warn('Game save data could not be read:', key, e && e.message ? e.message : e); return; }
+                    if (!cloudSnap) return;
+                    if (!meta) meta = { owner: empty ? uid : '', updatedAt: 0, cloudAt: 0, dirty: !empty, sig: sig };
+                    if (meta.owner !== uid) {
+                        await gameSavesApplyLocal(key, cloudSnap);
+                        gameSavesMetaSet(key, { owner: uid, updatedAt: cloudAt, cloudAt: cloudAt, dirty: false, sig: gameSavesHash(JSON.stringify(cloudSnap)) });
+                        return;
+                    }
+                    if (meta.cloudAt && cloudAt <= meta.cloudAt) {
+                        if (meta.sig !== sig) {
+                            meta.sig = sig;
+                            meta.dirty = true;
+                            meta.updatedAt = Date.now();
+                        }
+                        gameSavesMetaSet(key, meta);
+                        if (meta.dirty) await gameSavesPush(key, snap, sig, meta);
+                        return;
+                    }
+                    if (meta.dirty && meta.updatedAt > cloudAt) {
+                        await gameSavesPush(key, snap, sig, meta);
+                        return;
+                    }
+                    await gameSavesApplyLocal(key, cloudSnap);
+                    gameSavesMetaSet(key, { owner: uid, updatedAt: cloudAt, cloudAt: cloudAt, dirty: false, sig: gameSavesHash(JSON.stringify(cloudSnap)) });
+                } catch (e) {
+                    console.warn('Game save sync failed:', key, e && e.message ? e.message : e);
+                }
+            })().then(function() { delete _gameSaveBusy[guard]; });
+            _gameSaveBusy[guard] = p;
+            return p;
+        }
+
+        async function gameSavesSyncAll() {
+            var uid = await getCurrentUserId();
+            if (!uid) { gameSavesSetStatus('off'); return; }
+            gameSavesSetStatus('syncing');
+            var rows;
+            try { rows = await gameSavesFetchAll(uid); }
+            catch (e) {
+                console.warn('Game save list failed:', e && e.message ? e.message : e);
+                gameSavesSetStatus('error', 'cloud saves are not reachable right now');
+                return;
+            }
+            var cloud = {};
+            for (var i = 0; i < rows.length; i++) {
+                if (rows[i] && rows[i].game_key) cloud[rows[i].game_key] = rows[i];
+            }
+            var keys = {};
+            var k;
+            for (k in cloud) if (Object.prototype.hasOwnProperty.call(cloud, k)) keys[k] = true;
+            var metaAll = gameSavesMetaAll();
+            for (k in metaAll) if (Object.prototype.hasOwnProperty.call(metaAll, k)) keys[k] = true;
+            try {
+                for (var li = 0; li < localStorage.length; li++) {
+                    var lk = localStorage.key(li);
+                    if (typeof lk === 'string' && lk.indexOf(GAME_SAVE_PREFIX) === 0) {
+                        var gk = lk.slice(GAME_SAVE_PREFIX.length).split(':')[0];
+                        if (gk) keys[gk] = true;
+                    }
+                }
+            } catch (e) {}
+            try {
+                var dbs = await gameSavesIdbNames();
+                for (var di = 0; di < dbs.length; di++) {
+                    if (dbs[di].indexOf(GAME_SAVE_PREFIX) === 0) {
+                        var dk = dbs[di].slice(GAME_SAVE_PREFIX.length).split(':')[0];
+                        if (dk) keys[dk] = true;
+                    }
+                }
+            } catch (e) {}
+            var list = Object.keys(keys).filter(function(x) { return x && x !== _gameSaveActiveKey; });
+            for (var n = 0; n < list.length; n++) {
+                await gameSavesReconcile(list[n], cloud[list[n]] || null);
+            }
+            var metaAfter = gameSavesMetaAll();
+            for (var mk in metaAfter) {
+                if (Object.prototype.hasOwnProperty.call(metaAfter, mk) && mk !== _gameSaveActiveKey) {
+                    var mm = metaAfter[mk];
+                    if (mm && mm.dirty && mm.owner === uid) await gameSavesFlush(mk);
+                }
+            }
+            gameSavesSetStatus('synced');
+        }
+
+        function gameSavesSetStatus(state, detail) {
+            _gameSaveStatus = state || 'off';
+            _gameSaveStatusDetail = detail || '';
+            gameSavesUpdateAccountStatus();
+        }
+
+        function gameSavesUpdateAccountStatus() {
+            var el = document.getElementById('account-saves-status');
+            if (!el) return;
+            var loggedIn = false;
+            try { loggedIn = !!localStorage.getItem('borealis_account'); } catch (e) {}
+            var text;
+            if (!loggedIn) text = 'log in to sync saves';
+            else if (_gameSaveStatus === 'syncing') text = 'syncing…';
+            else if (_gameSaveStatus === 'error') text = _gameSaveStatusDetail || 'cloud saves are not reachable right now';
+            else if (_gameSaveStatus === 'synced') text = 'on — saves sync with your account';
+            else text = 'saves sync when you play';
+            el.value = text;
+            el.title = text;
+            var btn = document.getElementById('account-saves-sync-btn');
+            if (btn) btn.disabled = (_gameSaveStatus === 'syncing');
+        }
+
+        async function gameSavesSyncNow() {
+            gameSavesSetStatus('syncing');
+            try {
+                if (_gameSaveActiveKey) await gameSavesFlush(_gameSaveActiveKey);
+                await gameSavesSyncAll();
+            } catch (e) {
+                gameSavesSetStatus('error', 'cloud saves are not reachable right now');
+            }
+        }
+
+        async function gameSavesOnAuthChange(user) {
+            var uid = (user && user.id) || null;
+            if (uid === _gameSaveSyncUser) { gameSavesUpdateAccountStatus(); return; }
+            _gameSaveSyncUser = uid;
+            if (!uid) { gameSavesSetStatus('off'); return; }
+            await gameSavesSyncAll();
+        }
+
+        function gameSavesPrepareOpen(saveKey) {
+            return (async function() {
+                if (_gameSaveActiveKey && _gameSaveActiveKey !== saveKey) await gameSavesEndSession();
+                await gameSavesReconcile(saveKey);
+            })().catch(function(e) { console.warn('Game save prepare failed:', e && e.message ? e.message : e); });
+        }
+
+        function gameSavesBeginSession(saveKey) {
+            _gameSaveActiveKey = saveKey || null;
+            if (_gameSaveTimer) { clearInterval(_gameSaveTimer); _gameSaveTimer = null; }
+            if (!_gameSaveActiveKey) return;
+            _gameSaveTimer = setInterval(function() {
+                if (!_gameSaveActiveKey || document.hidden) return;
+                gameSavesFlush(_gameSaveActiveKey);
+            }, 25000);
+        }
+
+        function gameSavesEndSession() {
+            var key = _gameSaveActiveKey;
+            _gameSaveActiveKey = null;
+            if (_gameSaveTimer) { clearInterval(_gameSaveTimer); _gameSaveTimer = null; }
+            if (key) return gameSavesFlush(key);
+            return Promise.resolve();
+        }
+
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden && _gameSaveActiveKey) gameSavesFlush(_gameSaveActiveKey);
+        });
+        window.addEventListener('pagehide', function() {
+            if (_gameSaveActiveKey) gameSavesFlush(_gameSaveActiveKey);
+        });
+
         function createZoneFrame() {
             if (zoneFrame && zoneFrame.parentNode) zoneViewer.removeChild(zoneFrame);
             zoneFrame = document.createElement('iframe');
@@ -13607,6 +14466,7 @@
             if (file.url === '__builtin__') { mpShowRoomList(file); return; }
             const url = file.url;
             const gameKey = zoneGameKeyFor(file);
+            const saveKey = gameSaveKeyFor(file);
             const token = ++zoneGameLoadToken;
             document.getElementById('zoneName').textContent = file.name;
             zoneViewer.dataset.zoneId = file.id;
@@ -13619,26 +14479,31 @@
                 document.getElementById('tttContainer').style.display = 'none';
                 document.getElementById('chessContainer').style.display = 'none';
                 setZoneGamePaused(false);
+                gameSavesBeginSession(saveKey);
                 return;
             }
 
             window._zoneHtml = null;
             fetch(url + (url.indexOf('?') === -1 ? '?' : '&') + 't=' + Date.now()).then(response => response.text()).then(function (html) {
-                return injectGameControls(html, url);
+                return injectGameControls(html, url, saveKey);
             }).then(function (html) {
                 if (token !== zoneGameLoadToken) return;
-                window._zoneHtml = html;
-                window._zoneName = file.name;
-                var frame = createZoneFrame();
-                frame.contentDocument.open(); frame.contentDocument.write(html); frame.contentDocument.close();
-                zoneViewer.dataset.zoneGameKey = gameKey;
-                document.getElementById('tttContainer').style.display = 'none';
-                document.getElementById('chessContainer').style.display = 'none';
-                // Sync overlay settings to game iframe after it loads
-                document.getElementById('gameFpsBadge').textContent = '0';
-                document.getElementById('gameFpsDisplay').textContent = '0';
-                _gameOverlayFps = 0;
-                setTimeout(gameOverlaySyncToFrame, 500);
+                return gameSavesPrepareOpen(saveKey).then(function() {
+                    if (token !== zoneGameLoadToken) return;
+                    window._zoneHtml = html;
+                    window._zoneName = file.name;
+                    var frame = createZoneFrame();
+                    frame.contentDocument.open(); frame.contentDocument.write(html); frame.contentDocument.close();
+                    zoneViewer.dataset.zoneGameKey = gameKey;
+                    gameSavesBeginSession(saveKey);
+                    document.getElementById('tttContainer').style.display = 'none';
+                    document.getElementById('chessContainer').style.display = 'none';
+                    // Sync overlay settings to game iframe after it loads
+                    document.getElementById('gameFpsBadge').textContent = '0';
+                    document.getElementById('gameFpsDisplay').textContent = '0';
+                    _gameOverlayFps = 0;
+                    setTimeout(gameOverlaySyncToFrame, 500);
+                });
             }).catch(function (error) {
                 if (token !== zoneGameLoadToken) return;
                 alert("Failed to load: " + error);
@@ -13646,6 +14511,7 @@
         }
 
         function closeZone() {
+            gameSavesEndSession();
             zoneViewer.hidden = true; zoneViewer.style.display = "none";
             zoneGameLoadToken++;
             setZoneGamePaused(true);

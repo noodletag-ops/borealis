@@ -1740,3 +1740,54 @@ where user_id = 'cfddd919-77b8-4c2b-8971-491945afc59e';
 insert into public.admin_users (user_id, label) values
     ('66d8339e-b16b-43e8-bd08-6a06315f0b91', 'noodletag')
 on conflict (user_id) do update set label = excluded.label;
+
+-- ---------------------------------------------------------------------------
+-- Game saves: per-account cloud saves for browser games
+-- ---------------------------------------------------------------------------
+create table if not exists public.game_saves (
+    user_id uuid not null references auth.users(id) on delete cascade,
+    game_key text not null,
+    data jsonb not null default '{}'::jsonb,
+    updated_at timestamptz not null default now(),
+    primary key (user_id, game_key)
+);
+create index if not exists idx_game_saves_user_updated on public.game_saves (user_id, updated_at desc);
+
+alter table public.game_saves enable row level security;
+revoke all on table public.game_saves from anon, authenticated;
+grant select, insert, update, delete on table public.game_saves to authenticated;
+
+drop policy if exists "Users read own game saves" on public.game_saves;
+create policy "Users read own game saves" on public.game_saves
+    for select to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists "Users insert own game saves" on public.game_saves;
+create policy "Users insert own game saves" on public.game_saves
+    for insert to authenticated with check ((select auth.uid()) = user_id);
+drop policy if exists "Users update own game saves" on public.game_saves;
+create policy "Users update own game saves" on public.game_saves
+    for update to authenticated using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+drop policy if exists "Users delete own game saves" on public.game_saves;
+create policy "Users delete own game saves" on public.game_saves
+    for delete to authenticated using ((select auth.uid()) = user_id);
+drop policy if exists "Admins manage game saves" on public.game_saves;
+create policy "Admins manage game saves" on public.game_saves
+    for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+create or replace function public.game_saves_touch()
+returns trigger
+language plpgsql
+set search_path = public, pg_temp
+as $$
+begin
+    new.updated_at = now();
+    return new;
+end;
+$$;
+
+drop trigger if exists prevent_banned_game_save_trigger on public.game_saves;
+create trigger prevent_banned_game_save_trigger before insert or update on public.game_saves
+    for each row execute function public.prevent_banned_user();
+
+drop trigger if exists game_saves_touch_trigger on public.game_saves;
+create trigger game_saves_touch_trigger before insert or update on public.game_saves
+    for each row execute function public.game_saves_touch();
