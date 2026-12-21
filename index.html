@@ -10298,7 +10298,7 @@
             if (/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?(\/|$)/i.test(raw)) return 'http://' + raw;
             if (/^[a-z0-9-]+:\d+(\/|$)/i.test(raw)) return 'http://' + raw;
             if (!raw.includes('.') && !raw.startsWith('http')) {
-                return 'https://html.duckduckgo.com/?q=' + encodeURIComponent(raw);
+                return 'https://search.brave.com/search?q=' + encodeURIComponent(raw);
             }
             if (!/^https?:\/\//i.test(raw)) return 'https://' + raw;
             return raw;
@@ -14747,7 +14747,7 @@
         // Each proxy tab owns one <iframe> + one Scramjet frame. The service
         // worker rewrites + routes every subresource, so unlike the old
         // blob-URL pipeline nothing loads directly from the target origin.
-        const PROXY_HOME = 'https://html.duckduckgo.com';
+        const PROXY_HOME = 'https://search.brave.com';
         const PROXY_FRAME_SANDBOX = 'allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-pointer-lock allow-downloads allow-presentation';
         const PROXY_FRAME_ALLOW = 'clipboard-read; clipboard-write; fullscreen; autoplay; encrypted-media; picture-in-picture';
         const PROXY_MAX_LIVE_FRAMES = 4;
