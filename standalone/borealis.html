@@ -7477,6 +7477,331 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
                     linear-gradient(180deg, rgba(3, 3, 4, 0.4), transparent 20%, transparent 76%, rgba(3, 3, 4, 0.5));
             }
         }
+        /* ================================================================
+           SETTINGS // CONTROL CENTER + HACK LAYER
+           ================================================================ */
+        .settings-header {
+            display: flex; align-items: flex-end; justify-content: space-between;
+            gap: 18px; flex-wrap: wrap; margin-bottom: 22px;
+        }
+        .set-eyebrow {
+            margin-bottom: 8px; color: var(--text-dim);
+            font-family: var(--font-mono); font-size: 0.64rem;
+            letter-spacing: 0.18em; text-transform: uppercase;
+        }
+        .settings-header-p { max-width: 560px; }
+        .set-hack-pill {
+            display: inline-flex; align-items: center; gap: 9px;
+            padding: 9px 14px; color: var(--text-2);
+            font-family: var(--font-mono); font-size: 0.68rem;
+            letter-spacing: 0.08em; text-transform: uppercase;
+            background: #060606; border: 1px solid #1c1c1c; border-radius: 999px;
+            cursor: pointer; transition: color .2s, border-color .2s, background .2s;
+        }
+        .set-hack-pill:hover { color: var(--text); border-color: #3a3a3a; }
+        .set-hack-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: #3a3a3a; transition: background .2s, box-shadow .2s;
+        }
+        .set-hack-pill.active { color: #39ff14; border-color: rgba(57, 255, 20, 0.45); background: rgba(57, 255, 20, 0.06); }
+        .set-hack-pill.active .set-hack-dot { background: #39ff14; box-shadow: 0 0 10px rgba(57, 255, 20, 0.9); }
+
+        .settings-shell {
+            display: grid; grid-template-columns: 204px minmax(0, 1fr);
+            gap: 20px; align-items: start;
+        }
+        .settings-tabs {
+            position: sticky; top: 0; display: flex; flex-direction: column; gap: 3px;
+            padding: 6px; background: #050505; border: 1px solid #161616; border-radius: 12px;
+        }
+        .set-tab {
+            display: flex; align-items: center; gap: 10px; width: 100%;
+            padding: 10px 11px; color: var(--text-dim); text-align: left;
+            font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.01em;
+            background: transparent; border: 0; border-radius: 8px; cursor: pointer;
+            transition: color 0.18s var(--ease), background 0.18s var(--ease);
+        }
+        .set-tab:hover { color: var(--text); background: #0b0b0b; }
+        .set-tab.active { color: #050505; background: var(--accent); }
+        .set-tab-idx { font-size: 0.58rem; opacity: 0.55; letter-spacing: 0.08em; }
+        .settings-panels { min-width: 0; }
+        .settings-panel { display: none; flex-direction: column; gap: 14px; }
+        .settings-panel.active { display: flex; animation: fadeIn 0.28s var(--ease-out); }
+
+        .set-card {
+            padding: 20px; background: #050505; border: 1px solid #161616; border-radius: 12px;
+            transition: border-color 0.2s var(--ease);
+        }
+        .set-card:hover { border-color: #1f1f1f; }
+        .set-card-head { margin-bottom: 14px; }
+        .set-card-head h3 {
+            margin: 0; color: var(--text); font-family: var(--font-display);
+            font-size: 0.96rem; font-weight: 500; letter-spacing: -0.01em;
+        }
+        .set-card-desc { margin-top: 4px; color: var(--text-dim); font-size: 0.73rem; line-height: 1.55; }
+        .set-card .input-group:last-child { margin-bottom: 0; }
+        #preset-label { display: block; margin: 4px 0 6px; color: var(--text-dim); font-size: 0.7rem; }
+
+        .set-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+        .set-preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
+        .set-preset {
+            display: flex; align-items: center; gap: 9px; padding: 9px 10px;
+            color: var(--text-2); font-family: var(--font-mono); font-size: 0.66rem;
+            background: #080808; border: 1px solid #1a1a1a; border-radius: 9px;
+            cursor: pointer; text-align: left;
+            transition: color 0.18s, border-color 0.18s, transform 0.15s var(--ease);
+        }
+        .set-preset:hover { color: var(--text); border-color: #363636; transform: translateY(-1px); }
+        .set-preset.active { color: var(--text); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent-glow-strong); }
+        .set-swatch {
+            flex-shrink: 0; width: 16px; height: 16px; border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+        .set-color-row { display: flex; align-items: center; gap: 8px; }
+        .set-color-row input[type="text"] { flex: 1; min-width: 0; }
+        .set-swatches { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 2px; }
+        .set-swatch-btn {
+            width: 22px; height: 22px; padding: 0; border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.22); cursor: pointer;
+            transition: transform 0.15s var(--ease);
+        }
+        .set-swatch-btn:hover { transform: scale(1.15); }
+
+        .set-row {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 18px; padding: 11px 0; border-top: 1px solid #111111;
+        }
+        .set-card-head + .set-row { border-top: 0; padding-top: 0; }
+        .set-row:last-child { padding-bottom: 0; }
+        .set-row-info { min-width: 0; }
+        .set-row-title { color: var(--text); font-size: 0.79rem; font-weight: 500; }
+        .set-row-desc { margin-top: 2px; color: var(--text-dim); font-size: 0.69rem; line-height: 1.5; }
+        .set-row .toggle-switch { cursor: pointer; }
+        .set-row select { min-width: 128px; }
+
+        .set-range-row { display: flex; align-items: center; gap: 12px; }
+        .set-range-row input[type="range"] { flex: 1; min-width: 0; }
+        .set-range-val {
+            flex-shrink: 0; min-width: 42px; text-align: right;
+            color: var(--text-2); font-family: var(--font-mono); font-size: 0.68rem;
+        }
+        .set-subrow { padding: 2px 0 8px 0; }
+
+        /* hack console */
+        .hack-console {
+            overflow: hidden; background: #020202;
+            border: 1px solid #142014; border-radius: 10px;
+            font-family: var(--font-mono);
+        }
+        .hack-console-bar {
+            display: flex; align-items: center; gap: 6px; padding: 8px 12px;
+            color: #555555; font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase;
+            background: #040404; border-bottom: 1px solid #111a11;
+        }
+        .hack-console-bar i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #1d2b1d; }
+        .hack-console-bar span { margin-left: auto; }
+        .hack-console-out {
+            height: 176px; overflow-y: auto; padding: 10px 12px;
+            color: #9fe89f; font-size: 0.71rem; line-height: 1.65;
+            white-space: pre-wrap; overflow-wrap: anywhere;
+        }
+        .hack-console-out .hc-sys { color: #6b6b6b; }
+        .hack-console-out .hc-err { color: #ff7676; }
+        .hack-console-out .hc-ok { color: #39ff14; }
+        .hack-console-input-row {
+            display: flex; align-items: center; gap: 8px;
+            padding: 8px 12px; border-top: 1px solid #111a11;
+        }
+        .hack-console-prompt { color: #39ff14; font-size: 0.72rem; }
+        input.hack-console-input,
+        input.hack-console-input:hover,
+        input.hack-console-input:focus {
+            flex: 1; min-width: 0; padding: 2px 0; color: #d9ffd2;
+            font-family: var(--font-mono); font-size: 0.73rem;
+            background: transparent; border: 0; border-radius: 0;
+            outline: none; box-shadow: none;
+        }
+        .set-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+        .set-chip {
+            padding: 4px 9px; color: var(--text-dim);
+            font-family: var(--font-mono); font-size: 0.62rem;
+            background: #080808; border: 1px solid #181818; border-radius: 999px;
+            cursor: pointer; transition: color 0.15s, border-color 0.15s;
+        }
+        .set-chip:hover { color: var(--text); border-color: #343434; }
+
+        #hackCssInput {
+            min-height: 132px; font-family: var(--font-mono); font-size: 0.72rem;
+            line-height: 1.6; background: #030303; border-color: #161616;
+        }
+        .set-btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .set-btn-danger { color: #ff8a8a !important; }
+        .set-btn-danger:hover { background: rgba(255, 90, 90, 0.12) !important; color: #ffb3b3 !important; }
+        .set-kbd {
+            display: inline-block; padding: 1px 6px; color: var(--text-2);
+            font-family: var(--font-mono); font-size: 0.64rem;
+            background: #0a0a0a; border: 1px solid #1e1e1e; border-radius: 5px;
+        }
+
+        /* ---------- HACK LAYER: EFFECTS ---------- */
+        #fx-scanlines {
+            position: fixed; inset: 0; z-index: 8000; pointer-events: none;
+            opacity: 0; transition: opacity 0.25s var(--ease);
+            background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.55) 0px, rgba(0, 0, 0, 0.55) 1px, transparent 1px, transparent 3px);
+        }
+        body.fx-scanlines #fx-scanlines { opacity: var(--scanline-opacity, 0.35); }
+        #fx-scanlines::after {
+            content: ''; position: absolute; inset: 0;
+            background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.035) 48%, transparent 52%);
+            background-size: 100% 220%; animation: fxScanSweep 7s linear infinite;
+        }
+        @keyframes fxScanSweep { from { background-position: 0 120%; } to { background-position: 0 -120%; } }
+
+        #fx-glitch {
+            position: fixed; inset: 0; z-index: 7999; pointer-events: none; opacity: 0;
+            mix-blend-mode: screen;
+            background:
+                repeating-linear-gradient(0deg, rgba(255, 0, 90, 0.20) 0 2px, transparent 2px 15px, rgba(0, 255, 255, 0.18) 15px 17px, transparent 17px 41px);
+        }
+        body.fx-glitch #fx-glitch { animation: fxGlitchBurst 6.5s steps(1) infinite; }
+        #fx-glitch.fx-pulse { animation: fxGlitchBurst 0.5s steps(1) 2 both !important; }
+        @keyframes fxGlitchBurst {
+            0%, 90%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
+            90.5% { opacity: 0.9; transform: translate(-6px, 1px) skewX(-2deg); clip-path: inset(8% 0 62% 0); }
+            92% { opacity: 0.75; transform: translate(5px, -2px); clip-path: inset(46% 0 28% 0); }
+            93.5% { opacity: 0.85; transform: translate(-3px, 2px) skewX(1.5deg); clip-path: inset(70% 0 6% 0); }
+            95% { opacity: 0.5; transform: translate(3px, 0); clip-path: inset(22% 0 48% 0); }
+            96.5% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
+        }
+
+        #fx-sparks {
+            position: fixed; inset: 0; z-index: 8500; width: 100%; height: 100%;
+            pointer-events: none; opacity: 0; transition: opacity 0.25s;
+        }
+        body.fx-sparks #fx-sparks { opacity: 1; }
+
+        body[data-cursor="crosshair"], body[data-cursor="crosshair"] * { cursor: crosshair !important; }
+        body[data-cursor="neon"], body[data-cursor="neon"] * {
+            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='9' fill='none' stroke='%2339ff14' stroke-width='2'/%3E%3Ccircle cx='13' cy='13' r='2.4' fill='%23ffffff'/%3E%3C/svg%3E") 13 13, auto !important;
+        }
+
+        html.reduce-motion *,
+        html.reduce-motion *::before,
+        html.reduce-motion *::after {
+            animation-duration: 0.001ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.001ms !important;
+            scroll-behavior: auto !important;
+        }
+
+        body.hack-mode {
+            --accent: #39ff14 !important;
+            --accent-2: #27c90f !important;
+            --accent-glow: rgba(57, 255, 20, 0.08) !important;
+            --accent-glow-strong: rgba(57, 255, 20, 0.22) !important;
+            --font: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace !important;
+            --font-display: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace !important;
+            --radius-sm: 2px !important;
+            --radius: 3px !important;
+            --radius-lg: 4px !important;
+            --text: #e8ffe3 !important;
+            --text-2: #9ed79a !important;
+            --text-dim: #5c8a58 !important;
+        }
+        body.hack-mode .sidebar,
+        body.hack-mode .settings-tabs,
+        body.hack-mode .set-card,
+        body.hack-mode .chat-channels { border-color: rgba(57, 255, 20, 0.18); }
+
+        /* neon grid ambient layer */
+        #theme-bg.grid { background: #000; }
+        #theme-bg.grid::before {
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(244, 244, 244, 0.09) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(244, 244, 244, 0.09) 1px, transparent 1px);
+            background-size: 54px 54px;
+            transform: perspective(420px) rotateX(48deg) scale(1.7);
+            transform-origin: 50% 100%;
+            animation: fxGridMove 3.5s linear infinite;
+            -webkit-mask-image: radial-gradient(ellipse 70% 72% at 50% 62%, #000 20%, transparent 78%);
+            mask-image: radial-gradient(ellipse 70% 72% at 50% 62%, #000 20%, transparent 78%);
+        }
+        #theme-bg.grid::after {
+            display: block; inset: 0;
+            background: radial-gradient(60% 42% at 50% 100%, var(--accent-glow-strong), transparent 70%);
+        }
+        @keyframes fxGridMove { from { background-position: 0 0, 0 0; } to { background-position: 0 54px, 0 0; } }
+
+        /* ---------- PANIC SCREEN ---------- */
+        .cloak-overlay {
+            position: fixed; inset: 0; z-index: 10000; display: none;
+            overflow: auto; color: #1f1f1f !important; background: #ffffff;
+            font-family: Arial, Helvetica, sans-serif !important;
+            text-align: left; letter-spacing: 0;
+        }
+        .panic-top {
+            display: flex; align-items: center; gap: 18px;
+            padding: 12px 22px; border-bottom: 1px solid #e6e6e6;
+        }
+        .panic-logo { color: #1a73e8; font-size: 1.15rem; font-weight: 500; letter-spacing: -0.01em; }
+        .panic-search {
+            flex: 1; max-width: 560px; padding: 8px 14px; color: #80868b;
+            font-size: 0.82rem; background: #f1f3f4; border-radius: 8px;
+        }
+        .panic-avatar {
+            display: flex; align-items: center; justify-content: center;
+            width: 30px; height: 30px; margin-left: auto; color: #ffffff;
+            font-size: 0.78rem; background: #1a73e8; border-radius: 50%;
+        }
+        .panic-body { display: flex; min-height: calc(100vh - 55px); }
+        .panic-side {
+            flex-shrink: 0; width: 220px; padding: 18px 0;
+            border-right: 1px solid #e8eaed;
+        }
+        .panic-side-item {
+            padding: 9px 24px; color: #5f6368; font-size: 0.84rem;
+            border-radius: 0 22px 22px 0;
+        }
+        .panic-side-item.active { color: #1967d2; font-weight: 600; background: #e8f0fe; }
+        .panic-main { flex: 1; min-width: 0; padding: 26px 32px 60px; }
+        .panic-main h1 { margin: 0 0 22px; color: #202124; font-size: 1.45rem; font-weight: 400; }
+        .panic-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; max-width: 1020px; }
+        .panic-card {
+            overflow: hidden; background: #ffffff;
+            border: 1px solid #dadce0; border-radius: 8px;
+        }
+        .panic-card-band {
+            display: flex; align-items: flex-end; justify-content: space-between;
+            height: 76px; padding: 10px 14px; color: #ffffff; font-size: 0.88rem; font-weight: 500;
+        }
+        .panic-card-band small { font-size: 0.64rem; opacity: 0.85; }
+        .panic-card-meta {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 14px 12px; color: #5f6368; font-size: 0.72rem;
+        }
+        .panic-card-meta b { color: #3c4043; font-weight: 500; }
+        .panic-foot { margin-top: 26px; color: #9aa0a6; font-size: 0.7rem; }
+
+        @media (max-width: 900px) {
+            .settings-shell { grid-template-columns: 1fr; gap: 14px; }
+            .settings-tabs {
+                position: static; flex-direction: row; overflow-x: auto;
+                -webkit-overflow-scrolling: touch; scrollbar-width: none;
+            }
+            .settings-tabs::-webkit-scrollbar { display: none; }
+            .set-tab { width: auto; flex-shrink: 0; padding: 9px 12px; }
+        }
+        @media (max-width: 640px) {
+            .set-grid-2 { grid-template-columns: 1fr; gap: 12px; }
+            .set-card { padding: 16px; }
+            .set-row { gap: 12px; }
+            .set-row select { min-width: 110px; max-width: 150px; }
+            .panic-side { display: none; }
+            .panic-main { padding: 18px 16px 48px; }
+            .panic-search { display: none; }
+        }
+
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.001ms !important;
@@ -7580,168 +7905,402 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
 
         <section id="settings" class="view-section" style="display: none;">
             <div class="settings-header">
-                <h2>Settings</h2>
-            </div>
-            <div class="settings-grid">
-                <div class="settings-card">
-                    <h3>Tab Cloaker</h3>
-                    <div class="input-group">
-                        <label>Custom Title</label>
-                        <input type="text" id="cloak-title" placeholder="New Tab" oninput="applyCloak()">
-                    </div>
-                    <div class="input-group">
-                        <label>Website URL (for favicon)</label>
-                        <input type="text" id="cloak-icon" placeholder="https://youtube.com" oninput="applyCloak()">
-                    </div>
-                    <div class="settings-flex-row">
-                        <button class="preset-btn" onclick="resetToDefaultCloak()">Reset</button>
-                        <button class="preset-btn" onclick="saveAsPreset()">Save</button>
-                    </div>
-                    <label id="preset-label">Presets</label>
-                    <div class="preset-container" id="preset-list"></div>
+                <div>
+                    <div class="set-eyebrow">// control center</div>
+                    <h2>Settings</h2>
+                    <p class="settings-header-p">Rewrite how Borealis looks and acts. Flip on effects, inject CSS, or run commands in the hack console.</p>
                 </div>
-
-                <div class="settings-card">
-                    <h3>Stealth</h3>
-                    <div class="input-group">
-                        <label>Panic Key (Alt + ?)</label>
-                        <input type="text" class="shortcut-input" id="sc-panic" readonly="" onclick="captureShortcut('panic')">
-                    </div>
-                    <div class="section-divider">
-                        <button class="btn-start" onclick="openAboutBlankCloak()">Open about:blank</button>
-                    </div>
-                </div>
-
-                <div class="settings-card">
-                    <h3>Visuals</h3>
-                    <div class="input-group">
-                        <label>Accent Color</label>
-                        <input type="text" id="theme-color" value="#f4f4f4" oninput="applyTheme()">
-                        <input type="color" id="theme-picker" value="#f4f4f4" class="color-input" oninput="syncColor(this.value)">
-                    </div>
-                    <div class="input-group">
-                        <label>Background Color</label>
-                        <input type="color" id="bg-picker" value="#000000" class="color-input" oninput="applyBackground('color', this.value)">
-                    </div>
-                    <div class="input-group">
-                        <label>Wallpaper URL</label>
-                        <input type="text" id="bg-url" placeholder="Image URL" oninput="applyBackground('url', this.value)">
-                    </div>
-                    <div class="grid-2col">
-                        <div class="input-group">
-                            <label>Blur (px)</label>
-                            <input type="number" id="bg-blur-input" value="0" min="0" max="50" oninput="applyBackground('blur', this.value)">
-                        </div>
-                        <div class="input-group">
-                            <label>Brightness (%)</label>
-                            <input type="number" id="bg-bright-input" value="100" min="0" max="200" oninput="applyBackground('brightness', this.value)">
-                        </div>
-                    </div>
-
-                    <div class="input-group">
-                        <label>Font Family</label>
-                        <select id="font-select" onchange="applyTheme()">
-                            <option value="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif" selected="">Modern Sans</option>
-                            <option value="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Mono</option>
-                            <option value="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">System UI</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="settings-card">
-                    <h3>Homescreen</h3>
-                    <div class="input-group input-group-no-mb">
-                        <label>Time Format</label>
-                        <select id="clock-format-select" onchange="saveConfig(); updateClock()">
-                            <option value="24h-s">24h with seconds</option>
-                            <option value="24h">24h no seconds</option>
-                            <option value="12h-s">12h with seconds</option>
-                            <option value="12h">12h no seconds</option>
-                            <option value="off">Hide clock</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="settings-card">
-                    <h3>WISP Servers</h3>
-                    <div class="wisp-current-row">
-                        <span class="wisp-current-label">Active</span>
-                        <input type="text" id="wisp-url" value="wss://gointospace.app/wisp/" oninput="saveWispUrl()">
-                    </div>
-                    <div class="wisp-dash" id="wispDash"></div>
-                    <div class="wisp-add-row">
-                        <input type="text" id="wispAddInput" placeholder="wss://server.example.com/wisp/" onkeydown="if(event.key==='Enter')addWispServer()">
-                        <button class="wisp-add-btn" onclick="addWispServer()">+ Add</button>
-                    </div>
-                    <div class="wisp-controls">
-                        <button class="wisp-test-btn" id="wispTestBtn" onclick="testAllWispServers()">
-                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
-                            Test All
-                        </button>
-                        <span class="wisp-testing" id="wispTesting"></span>
-                    </div>
-                    <div class="wisp-auto-row">
-                        <div>
-                            <div class="wisp-auto-label">Auto-switch to fastest server</div>
-                        </div>
-                        <div class="toggle-switch" id="wispAutoToggle" onclick="toggleWispAutoSwitch()">
-                            <div class="toggle-knob"></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="settings-card">
-                    <h3>Navbar</h3>
-                    <div class="input-group">
-                        <label>Position</label>
-                        <select id="nav-position" onchange="applyNavPosition()">
-                            <option value="left">Left Sidebar</option>
-                            <option value="bottom">Bottom Bar</option>
-                        </select>
-                    </div>
-                </div>
-
-                <div class="settings-card">
-                    <h3>Movie Embed Provider</h3>
-                    <div class="input-group">
-                        <label>Embed URL</label>
-                        <input type="text" id="movie-embed-url" value="https://vsrc.su/embed/movie/{id}" oninput="movieSaveEmbedProvider()">
-
-                    </div>
-                </div>
-
-                <div class="settings-card">
-                    <h3>Keyboard Shortcuts</h3>
-                    <div class="input-group">
-                        <label>Open Home (Alt + ?)</label>
-                        <input type="text" class="shortcut-input" id="sc-home" readonly="" onclick="captureShortcut('home')">
-                    </div>
-                    <div class="input-group">
-                        <label>Open Games (Alt + ?)</label>
-                        <input type="text" class="shortcut-input" id="sc-games" readonly="" onclick="captureShortcut('games')">
-                    </div>
-                    <button class="preset-btn preset-btn-full" onclick="resetShortcuts()">Reset shortcuts</button>
-                </div>
+                <button type="button" class="set-hack-pill" id="setHackPill" onclick="setToggle('hackMode')" title="Toggle Hack Mode">
+                    <span class="set-hack-dot"></span> Hack Mode
+                </button>
             </div>
 
-            <div class="settings-card">
-                <h3>Ambient Background</h3>
-                <div class="input-group">
-                    <label>Theme</label>
-                    <select id="theme-select" onchange="setAmbientTheme(this.value)">
-                        <option value="none">None</option>
-                        <option value="stars">Stars</option>
-                        <option value="aurora">Aurora</option>
-                        <option value="matrix">Matrix Rain</option>
-                    </select>
-                </div>
-            </div>
+            <div class="settings-shell">
+                <nav class="settings-tabs" id="settingsTabs" role="tablist" aria-label="Settings sections">
+                    <button type="button" class="set-tab active" data-stab="appearance" role="tab" onclick="switchSettingsTab('appearance')"><span class="set-tab-idx">01</span> Appearance</button>
+                    <button type="button" class="set-tab" data-stab="hacks" role="tab" onclick="switchSettingsTab('hacks')"><span class="set-tab-idx">02</span> Hacks</button>
+                    <button type="button" class="set-tab" data-stab="stealth" role="tab" onclick="switchSettingsTab('stealth')"><span class="set-tab-idx">03</span> Stealth</button>
+                    <button type="button" class="set-tab" data-stab="network" role="tab" onclick="switchSettingsTab('network')"><span class="set-tab-idx">04</span> Network</button>
+                    <button type="button" class="set-tab" data-stab="shortcuts" role="tab" onclick="switchSettingsTab('shortcuts')"><span class="set-tab-idx">05</span> Shortcuts</button>
+                    <button type="button" class="set-tab" data-stab="about" role="tab" onclick="switchSettingsTab('about')"><span class="set-tab-idx">06</span> About</button>
+                </nav>
 
-            <div class="settings-card">
-                <h3>Credits</h3>
-                <div class="input-group" style="gap:4px;">
-                    <p class="proxy-text-sm" style="margin:0;">Games library provided by <a href="https://gn-math.dev" target="_blank" rel="noopener" style="color:var(--accent);">GN Math</a>.</p>
-                    <p class="proxy-text-sm" style="margin:0;">Proxy powered by <a href="https://github.com/MercuryWorkshop/GUST-proxy" target="_blank" rel="noopener" style="color:var(--accent);">GUST proxy</a> (MercuryWorkshop).</p>
+                <div class="settings-panels">
+                    <!-- 01 APPEARANCE -->
+                    <div class="settings-panel active" data-spanel="appearance">
+                        <div class="set-card">
+                            <div class="set-card-head">
+                                <h3>Theme Vault</h3>
+                                <p class="set-card-desc">One-click skins. They set the accent, background and font together.</p>
+                            </div>
+                            <div class="set-preset-grid" id="setThemePresets"></div>
+                        </div>
+
+                        <div class="set-grid-2">
+                            <div class="set-card">
+                                <div class="set-card-head">
+                                    <h3>Accent</h3>
+                                    <p class="set-card-desc">Drives buttons, highlights and glow.</p>
+                                </div>
+                                <div class="input-group">
+                                    <label>Accent Color</label>
+                                    <div class="set-color-row">
+                                        <input type="text" id="theme-color" value="#f4f4f4" oninput="applyTheme()">
+                                        <input type="color" id="theme-picker" value="#f4f4f4" class="color-input" oninput="syncColor(this.value)">
+                                    </div>
+                                    <div class="set-swatches" id="setAccentSwatches"></div>
+                                </div>
+                            </div>
+
+                            <div class="set-card">
+                                <div class="set-card-head">
+                                    <h3>Interface</h3>
+                                    <p class="set-card-desc">Shape the shell to your taste.</p>
+                                </div>
+                                <div class="input-group">
+                                    <label>Font Family</label>
+                                    <select id="font-select" onchange="applyTheme()">
+                                        <option value="Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif" selected>Modern Sans</option>
+                                        <option value="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">Mono</option>
+                                        <option value="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">System UI</option>
+                                        <option value="Georgia, 'Times New Roman', Times, serif">Editorial Serif</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Corner Radius</label>
+                                    <div class="set-range-row">
+                                        <input type="range" id="set-radius" min="0" max="24" step="1" value="11" oninput="setHackRange('radius', this.value)">
+                                        <span class="set-range-val" id="set-radius-val">11px</span>
+                                    </div>
+                                </div>
+                                <div class="set-row">
+                                    <div class="set-row-info">
+                                        <div class="set-row-title">Reduce motion</div>
+                                        <div class="set-row-desc">Turn off animations and transitions.</div>
+                                    </div>
+                                    <div class="toggle-switch" data-set-toggle="reduceMotion" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('reduceMotion')"><div class="toggle-knob"></div></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="set-card">
+                            <div class="set-card-head">
+                                <h3>Backdrop</h3>
+                                <p class="set-card-desc">Solid color, wallpaper image, or both. Blur and brightness apply to the wallpaper.</p>
+                            </div>
+                            <div class="input-group">
+                                <label>Wallpaper URL</label>
+                                <input type="text" id="bg-url" placeholder="https://example.com/wallpaper.jpg" oninput="applyBackground('url', this.value)">
+                            </div>
+                            <div class="set-grid-2">
+                                <div class="input-group">
+                                    <label>Background Color</label>
+                                    <div class="set-color-row">
+                                        <input type="color" id="bg-picker" value="#000000" class="color-input" oninput="applyBackground('color', this.value)">
+                                        <input type="text" id="bg-color-text" value="#000000" oninput="applyBackground('color-text', this.value)" aria-label="Background color hex">
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label>Homescreen Clock</label>
+                                    <select id="clock-format-select" onchange="saveConfig(); updateClock()">
+                                        <option value="24h-s">24h with seconds</option>
+                                        <option value="24h">24h no seconds</option>
+                                        <option value="12h-s">12h with seconds</option>
+                                        <option value="12h">12h no seconds</option>
+                                        <option value="off">Hide clock</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
+                                    <label>Wallpaper Blur</label>
+                                    <div class="set-range-row">
+                                        <input type="range" id="bg-blur-input" min="0" max="50" value="0" oninput="applyBackground('blur', this.value)">
+                                        <span class="set-range-val" id="bg-blur-val">0px</span>
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label>Wallpaper Brightness</label>
+                                    <div class="set-range-row">
+                                        <input type="range" id="bg-bright-input" min="0" max="200" value="100" oninput="applyBackground('brightness', this.value)">
+                                        <span class="set-range-val" id="bg-bright-val">100%</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 02 HACKS -->
+                    <div class="settings-panel" data-spanel="hacks">
+                        <div class="set-card">
+                            <div class="set-card-head">
+                                <h3>Hack Mode</h3>
+                                <p class="set-card-desc">A terminal skin for the whole platform: green phosphor accent, monospace type, hard corners and matrix rain. Your saved theme is not lost.</p>
+                            </div>
+                            <div class="set-row">
+                                <div class="set-row-info">
+                                    <div class="set-row-title">Enable Hack Mode</div>
+                                    <div class="set-row-desc">Toggle it any time from the pill at the top, the console, or Alt + K.</div>
+                                </div>
+                                <div class="toggle-switch" data-set-toggle="hackMode" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('hackMode')"><div class="toggle-knob"></div></div>
+                            </div>
+                        </div>
+
+                        <div class="set-card">
+                            <div class="set-card-head">
+                                <h3>Hack Console</h3>
+                                <p class="set-card-desc">Type <span class="set-kbd">help</span> to list commands. Arrow Up and Down walk your history. Everything runs in your browser.</p>
+                            </div>
+                            <div class="hack-console">
+                                <div class="hack-console-bar"><i></i><i></i><i></i><span>borealis://console</span></div>
+                                <div class="hack-console-out" id="hackConsoleOut"></div>
+                                <div class="hack-console-input-row">
+                                    <span class="hack-console-prompt">❯</span>
+                                    <input type="text" class="hack-console-input" id="hackConsoleInput" placeholder="type a command..." autocomplete="off" spellcheck="false" onkeydown="hackConsoleKey(event)">
+                                </div>
+                            </div>
+                            <div class="set-chip-row">
+                                <button type="button" class="set-chip" onclick="hackChip('help')">help</button>
+                                <button type="button" class="set-chip" onclick="hackChip('banner')">banner</button>
+                                <button type="button" class="set-chip" onclick="hackChip('glitch')">glitch</button>
+                                <button type="button" class="set-chip" onclick="hackChip('rainbow on')">rainbow on</button>
+                                <button type="button" class="set-chip" onclick="hackChip('matrix on')">matrix on</button>
+                                <button type="button" class="set-chip" onclick="hackChip('clear')">clear</button>
+                            </div>
+                        </div>
+
+                        <div class="set-card">
+                            <div class="set-card-head">
+                                <h3>Effects</h3>
+                                <p class="set-card-desc">Visual and audio tricks layered over the interface.</p>
+                            </div>
+                            <div class="set-row">
+                                <div class="set-row-info">
+                                    <div class="set-row-title">RGB Cycle</div>
+                                    <div class="set-row-desc">Shift the accent smoothly through every hue.</div>
+                                </div>
+                                <div class="toggle-switch" data-set-toggle="rgb" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('rgb')"><div class="toggle-knob"></div></div>
+                            </div>
+                            <div class="set-row">
+                                <div class="set-row-info">
+                                    <div class="set-row-title">CRT Scanlines</div>
+                                    <div class="set-row-desc">Horizontal scan lines and a slow sweep, like an old monitor.</div>
+                                </div>
+                                <div class="toggle-switch" data-set-toggle="scanlines" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('scanlines')"><div class="toggle-knob"></div></div>
+                            </div>
+                            <div class="set-subrow">
+                                <div class="set-range-row">
+                                    <input type="range" id="set-scanline-range" min="5" max="80" value="35" oninput="setHackRange('scanlinesIntensity', this.value)" aria-label="Scanline intensity">
+                                    <span class="set-range-val" id="set-scanline-val">35%</span>
+                                </div>
+                            </div>
+                            <div class="set-row">
+                                <div class="set-row-info">
+                                    <div class="set-row-title">Screen Glitch</div>
+                                    <div class="set-row-desc">Short bursts of color tearing and slice shifts every few seconds.</div>
+                                </div>
+                                <div class="toggle-switch" data-set-toggle="glitch" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('glitch')"><div class="toggle-knob"></div></div>
+                            </div>
+                            <div class="set-row">
+                                <div class="set-row-info">
+                                    <div class="set-row-title">Click Sparks</div>
+                                    <div class="set-row-desc">A burst of particles from the cursor on every click.</div>
+                                </div>
+                                <div class="toggle-switch" data-set-toggle="sparks" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('sparks')"><div class="toggle-knob"></div></div>
+                            </div>
+                            <div class="set-row">
+                                <div class="set-row-info">
+                                    <div class="set-row-title">Keystroke Clicks</div>
+                                    <div class="set-row-desc">Soft mechanical blips while you type.</div>
+                                </div>
+                                <div class="toggle-switch" data-set-toggle="keySounds" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('keySounds')"><div class="toggle-knob"></div></div>
+                            </div>
+                            <div class="set-row">
+                                <div class="set-row-info">
+                                    <div class="set-row-title">Cursor</div>
+                                    <div class="set-row-desc">Swap the mouse pointer.</div>
+                                </div>
+                                <select id="set-cursor-select" onchange="setHackCursor(this.value)">
+                                    <option value="default">Default</option>
+                                    <option value="crosshair">Crosshair</option>
+                                    <option value="neon">Neon Dot</option>
+                                </select>
+                            </div>
+                            <div class="set-row">
+                                <div class="set-row-info">
+                                    <div class="set-row-title">Ambient Background</div>
+                                    <div class="set-row-desc">Animated layer behind the app.</div>
+                                </div>
+                                <select id="theme-select" onchange="setAmbientTheme(this.value)">
+                                    <option value="none">None</option>
+                                    <option value="stars">Stars</option>
+                                    <option value="aurora">Aurora</option>
+                                    <option value="matrix">Matrix Rain</option>
+                                    <option value="grid">Neon Grid</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="set-card">
+                            <div class="set-card-head">
+                                <h3>Custom CSS</h3>
+                                <p class="set-card-desc">Inject your own CSS into the page. It is saved and applied on every load.</p>
+                            </div>
+                            <textarea id="hackCssInput" spellcheck="false" placeholder="/* example */&#10;.settings-header h2 { color: #39ff14; }"></textarea>
+                            <div class="set-btn-row">
+                                <button type="button" class="preset-btn" onclick="applyCustomCssFromInput()">Apply CSS</button>
+                                <button type="button" class="preset-btn set-btn-danger" onclick="clearCustomCss()">Clear CSS</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 03 STEALTH -->
+                    <div class="settings-panel" data-spanel="stealth">
+                        <div class="set-card">
+                            <div class="set-card-head">
+                                <h3>Tab Cloaker</h3>
+                                <p class="set-card-desc">Change the tab title and favicon. Presets save both. Right-click a preset to delete it.</p>
+                            </div>
+                            <div class="set-grid-2">
+                                <div class="input-group">
+                                    <label>Custom Title</label>
+                                    <input type="text" id="cloak-title" placeholder="New Tab" oninput="applyCloak()">
+                                </div>
+                                <div class="input-group">
+                                    <label>Website URL (for favicon)</label>
+                                    <input type="text" id="cloak-icon" placeholder="https://classroom.google.com" oninput="applyCloak()">
+                                </div>
+                            </div>
+                            <div class="settings-flex-row">
+                                <button type="button" class="preset-btn" onclick="saveAsPreset()">Save as preset</button>
+                                <button type="button" class="preset-btn" onclick="resetToDefaultCloak()">Reset</button>
+                            </div>
+                            <label id="preset-label">Presets</label>
+                            <div class="preset-container" id="preset-list"></div>
+                        </div>
+
+                        <div class="set-card">
+                            <div class="set-card-head">
+                                <h3>Panic Screen</h3>
+                                <p class="set-card-desc">Instantly hides Borealis behind a harmless school page. Press the panic key or click anywhere on the screen to bring Borealis back.</p>
+                            </div>
+                            <div class="set-row">
+                                <div class="set-row-info">
+                                    <div class="set-row-title">Panic Key (Alt + ?)</div>
+                                    <div class="set-row-desc">Works from any page. Click the box, then press a key.</div>
+                                </div>
+                                <input type="text" class="shortcut-input" id="sc-panic" style="width:96px;" readonly onclick="captureShortcut('panic')">
+                            </div>
+                            <div class="set-btn-row">
+                                <button type="button" class="preset-btn" onclick="triggerPanic()">Test panic screen</button>
+                                <button type="button" class="preset-btn" onclick="openAboutBlankCloak()">Open in about:blank</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 04 NETWORK -->
+                    <div class="settings-panel" data-spanel="network">
+                        <div class="set-card">
+                            <div class="set-card-head">
+                                <h3>WISP Servers</h3>
+                                <p class="set-card-desc">Borealis routes the proxy through these WebSocket servers. Click one to make it active.</p>
+                            </div>
+                            <div class="wisp-current-row">
+                                <span class="wisp-current-label">Active</span>
+                                <input type="text" id="wisp-url" value="wss://gointospace.app/wisp/" oninput="saveWispUrl()">
+                            </div>
+                            <div class="wisp-dash" id="wispDash"></div>
+                            <div class="wisp-add-row">
+                                <input type="text" id="wispAddInput" placeholder="wss://server.example.com/wisp/" onkeydown="if(event.key==='Enter')addWispServer()">
+                                <button class="wisp-add-btn" onclick="addWispServer()">+ Add</button>
+                            </div>
+                            <div class="wisp-controls">
+                                <button class="wisp-test-btn" id="wispTestBtn" onclick="testAllWispServers()">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+                                    Test All
+                                </button>
+                                <span class="wisp-testing" id="wispTesting"></span>
+                            </div>
+                            <div class="wisp-auto-row">
+                                <div>
+                                    <div class="wisp-auto-label">Auto-switch to fastest server</div>
+                                </div>
+                                <div class="toggle-switch" id="wispAutoToggle" onclick="toggleWispAutoSwitch()">
+                                    <div class="toggle-knob"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="set-card">
+                            <div class="set-card-head">
+                                <h3>Movie Embed Source</h3>
+                                <p class="set-card-desc">URL template for the movies page. Use <code>{id}</code> for the IMDb id.</p>
+                            </div>
+                            <div class="input-group" style="margin-bottom: 0;">
+                                <label>Embed URL</label>
+                                <input type="text" id="movie-embed-url" value="https://vsrc.su/embed/movie/{id}" oninput="movieSaveEmbedProvider()">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 05 SHORTCUTS -->
+                    <div class="settings-panel" data-spanel="shortcuts">
+                        <div class="set-card">
+                            <div class="set-card-head">
+                                <h3>Keyboard Shortcuts</h3>
+                                <p class="set-card-desc">Every shortcut is Alt + a key. Click a box, then press the new key.</p>
+                            </div>
+                            <div class="set-grid-2">
+                                <div class="input-group">
+                                    <label>Open Home (Alt + ?)</label>
+                                    <input type="text" class="shortcut-input" id="sc-home" readonly onclick="captureShortcut('home')">
+                                </div>
+                                <div class="input-group">
+                                    <label>Open Games (Alt + ?)</label>
+                                    <input type="text" class="shortcut-input" id="sc-games" readonly onclick="captureShortcut('games')">
+                                </div>
+                                <div class="input-group">
+                                    <label>Open Hack Console (Alt + ?)</label>
+                                    <input type="text" class="shortcut-input" id="sc-console" readonly onclick="captureShortcut('console')">
+                                </div>
+                            </div>
+                            <div class="set-btn-row">
+                                <button type="button" class="preset-btn" onclick="resetShortcuts()">Reset shortcuts</button>
+                            </div>
+                            <p class="set-card-desc" style="margin-top: 12px;">Fixed: <span class="set-kbd">Ctrl + K</span> opens the command palette. <span class="set-kbd">Esc</span> closes overlays and the panic screen.</p>
+                        </div>
+                    </div>
+
+                    <!-- 06 ABOUT -->
+                    <div class="settings-panel" data-spanel="about">
+                        <div class="set-card">
+                            <div class="set-card-head">
+                                <h3>Credits</h3>
+                            </div>
+                            <div class="input-group" style="gap: 6px; margin-bottom: 0;">
+                                <p class="proxy-text-sm" style="margin: 0;">Games library provided by <a href="https://gn-math.dev" target="_blank" rel="noopener" style="color: var(--accent);">GN Math</a>.</p>
+                                <p class="proxy-text-sm" style="margin: 0;">Proxy powered by <a href="https://github.com/MercuryWorkshop/GUST-proxy" target="_blank" rel="noopener" style="color: var(--accent);">GUST proxy</a> (MercuryWorkshop).</p>
+                            </div>
+                        </div>
+                        <div class="set-card">
+                            <div class="set-card-head">
+                                <h3>Power User API</h3>
+                                <p class="set-card-desc">Open the browser console and use <code>window.borealis</code> to drive settings from your own scripts.</p>
+                            </div>
+                            <div class="set-chip-row">
+                                <button type="button" class="set-chip" onclick="hackChip('hack on')">borealis.runCommand('hack on')</button>
+                                <button type="button" class="set-chip" onclick="hackChip('theme #39ff14')">borealis.setAccent('#39ff14')</button>
+                                <button type="button" class="set-chip" onclick="hackChip('rainbow on')">borealis.toggle('rgb')</button>
+                            </div>
+                        </div>
+                        <div class="set-card">
+                            <div class="set-card-head">
+                                <h3>Reset Settings</h3>
+                                <p class="set-card-desc">Clears themes, effects, cloak, shortcuts and network settings on this device. Your account, chats and game favorites stay.</p>
+                            </div>
+                            <div class="set-btn-row">
+                                <button type="button" class="preset-btn set-btn-danger" onclick="resetAllSettings()">Reset all settings</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -8234,7 +8793,53 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         </div>
         <div class="mp-overlay-body" id="mpLobbyBody"></div>
     </div>
-    <div class="cloak-overlay" id="cloak-overlay"></div>
+    <div class="cloak-overlay" id="cloak-overlay" onclick="this.style.display='none'">
+        <div class="panic-top">
+            <div class="panic-logo">Classroom</div>
+            <div class="panic-search">Search for classes, assignments and people</div>
+            <div class="panic-avatar">S</div>
+        </div>
+        <div class="panic-body">
+            <div class="panic-side">
+                <div class="panic-side-item">Calendar</div>
+                <div class="panic-side-item active">Classes</div>
+                <div class="panic-side-item">To-do</div>
+                <div class="panic-side-item">Settings</div>
+            </div>
+            <div class="panic-main">
+                <h1>Classes</h1>
+                <div class="panic-cards">
+                    <div class="panic-card">
+                        <div class="panic-card-band" style="background:#1e8e3e;"><span>Biology</span><small>Period 2</small></div>
+                        <div class="panic-card-meta"><b>Ms. Carter</b><span>Room 204</span></div>
+                    </div>
+                    <div class="panic-card">
+                        <div class="panic-card-band" style="background:#1a73e8;"><span>World History</span><small>Period 3</small></div>
+                        <div class="panic-card-meta"><b>Mr. Alvarez</b><span>Room 118</span></div>
+                    </div>
+                    <div class="panic-card">
+                        <div class="panic-card-band" style="background:#e37400;"><span>Algebra II</span><small>Period 4</small></div>
+                        <div class="panic-card-meta"><b>Mrs. Patel</b><span>Room 210</span></div>
+                    </div>
+                    <div class="panic-card">
+                        <div class="panic-card-band" style="background:#a142f4;"><span>English 10</span><small>Period 5</small></div>
+                        <div class="panic-card-meta"><b>Mr. Brooks</b><span>Room 122</span></div>
+                    </div>
+                    <div class="panic-card">
+                        <div class="panic-card-band" style="background:#12b5cb;"><span>Chemistry</span><small>Period 6</small></div>
+                        <div class="panic-card-meta"><b>Dr. Nguyen</b><span>Lab 3</span></div>
+                    </div>
+                    <div class="panic-card">
+                        <div class="panic-card-band" style="background:#d93025;"><span>Computer Science</span><small>Period 7</small></div>
+                        <div class="panic-card-meta"><b>Ms. Rivera</b><span>Room 305</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="fx-scanlines" aria-hidden="true"></div>
+    <div id="fx-glitch" aria-hidden="true"></div>
+    <canvas id="fx-sparks" aria-hidden="true"></canvas>
 
     <!-- WELCOME TOUR (first visit only) -->
     <div class="welcome-overlay" id="welcomeOverlay">
@@ -8295,7 +8900,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             { id: 'movies', name: 'Movies', svg: '<svg viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>' }
         ];
 
-        let shortcuts = JSON.parse(localStorage.getItem('borealis_shortcuts')) || { home: 'H', games: 'G', panic: 'P' };
+        let shortcuts = Object.assign({ home: 'H', games: 'G', panic: 'P', console: 'K' }, JSON.parse(localStorage.getItem('borealis_shortcuts') || '{}'));
 
         // Pages hidden from the sidebar (code kept, access removed)
         const HIDDEN_NAV_PAGES = ['music', 'movies'];
@@ -12791,7 +13396,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             'borealis_cloak_presets', 'borealis-favs',
             'borealis_history', 'borealis_nav_order', 'borealis_typewriter_words',
             'borealis_shortcuts', 'borealis-wisp', 'borealis-wisp-servers', 'borealis-wisp-auto',
-            'borealis_home_widgets'
+            'borealis_home_widgets', 'borealis_hacks', 'borealis_hack_css', 'borealis-ambient-theme',
+            'borealis_movie_embed', 'borealis_settings_tab'
         ];
 
         function initYjs() {
@@ -13003,8 +13609,10 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var _matrixCanvas = null;
         var _matrixAnimId = null;
 
-        function setAmbientTheme(theme) {
-            localStorage.setItem('borealis-ambient-theme', theme);
+        function setAmbientTheme(theme, persist) {
+            if (persist !== false) localStorage.setItem('borealis-ambient-theme', theme);
+            var sel = document.getElementById('theme-select');
+            if (sel) sel.value = theme;
             var bg = document.getElementById('theme-bg');
             if (!bg) return;
             // Stop matrix animation if running
@@ -13040,6 +13648,8 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             for (var i = 0; i < cols; i++) drops[i] = Math.floor(Math.random() * -h / 14);
 
             var chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEF';
+            var rainAccent = '#f4f4f4';
+            try { rainAccent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#f4f4f4'; } catch (e) {}
 
             function draw() {
                 if (canvas.width !== canvas.offsetWidth || canvas.height !== canvas.offsetHeight) {
@@ -13055,9 +13665,9 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
                     var row = drops[i];
                     if (row >= 0) {
                         // bright head with a dim trail behind it
-                        ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+                        ctx.fillStyle = rainAccent;
                         ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * 14, row * 14);
-                        ctx.fillStyle = 'rgba(241, 222, 228, 0.42)';
+                        ctx.fillStyle = borealisAlpha(rainAccent, 0.45);
                         ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * 14, (row - 1) * 14);
                     }
                     if (row * 14 > h && Math.random() > 0.975) drops[i] = -Math.floor(Math.random() * 24);
@@ -13069,14 +13679,15 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }
 
         function renderShortcuts() {
-            ['home', 'games', 'panic'].forEach(name => {
+            Object.assign(shortcuts, { home: shortcuts.home || 'H', games: shortcuts.games || 'G', panic: shortcuts.panic || 'P', console: shortcuts.console || 'K' });
+            ['home', 'games', 'panic', 'console'].forEach(name => {
                 const input = document.getElementById('sc-' + name);
                 if (input) input.value = shortcuts[name] || '';
             });
         }
 
         function resetShortcuts() {
-            shortcuts = { home: 'H', games: 'G', panic: 'P' };
+            shortcuts = { home: 'H', games: 'G', panic: 'P', console: 'K' };
             localStorage.setItem('borealis_shortcuts', JSON.stringify(shortcuts));
             renderShortcuts();
         }
@@ -13087,23 +13698,21 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             if (key === shortcuts.home) nav('home');
             else if (key === shortcuts.games) nav('games');
             else if (key === shortcuts.panic) triggerPanic();
+            else if (key === shortcuts.console) { e.preventDefault(); openHackConsole(); }
         });
 
         function triggerPanic() {
             const overlay = document.getElementById('cloak-overlay');
-            const cloakSettings = JSON.parse(localStorage.getItem('borealis_cloak') || '{}');
-            const iconUrl = cloakSettings.icon || '';
-            if (iconUrl) {
-                try { overlay.style.backgroundImage = 'url(https://www.google.com/s2/favicons?domain=' + new URL(iconUrl).hostname + '&sz=64)'; } catch(e) {}
-            }
+            if (!overlay) return;
             overlay.style.display = 'block';
+            overlay.scrollTop = 0;
         }
 
         // --- CONFIG ---
         function saveConfig() {
-            localStorage.setItem('borealis_config', JSON.stringify({
-                clockFormat: document.getElementById('clock-format-select').value
-            }));
+            const el = document.getElementById('clock-format-select');
+            if (!el) return;
+            localStorage.setItem('borealis_config', JSON.stringify({ clockFormat: el.value }));
             debouncedSyncSettings();
         }
 
@@ -13396,25 +14005,13 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             debouncedSyncSettings();
         }
 
-        function applyNavPosition() {
-            const pos = document.getElementById('nav-position').value;
-            localStorage.setItem('borealis-nav', pos);
-            document.body.classList.toggle('nav-bottom', pos === 'bottom');
-            debouncedSyncSettings();
-        }
-
-        function loadNavPosition() {
-            const pos = localStorage.getItem('borealis-nav') || 'left';
-            const el = document.getElementById('nav-position');
-            if (el) el.value = pos;
-            document.body.classList.toggle('nav-bottom', pos === 'bottom');
-        }
-
         function loadConfig() {
             const config = JSON.parse(localStorage.getItem('borealis_config') || '{}');
-            if (config.clockFormat) document.getElementById('clock-format-select').value = config.clockFormat;
+            const clockEl = document.getElementById('clock-format-select');
+            if (config.clockFormat && clockEl) clockEl.value = config.clockFormat;
             const savedWisp = localStorage.getItem('borealis-wisp');
-            if (savedWisp) document.getElementById('wisp-url').value = savedWisp;
+            const wispEl = document.getElementById('wisp-url');
+            if (savedWisp && wispEl) wispEl.value = savedWisp;
         }
 
         // --- THEME ---
@@ -13427,15 +14024,20 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         }
 
         function applyTheme() {
-            const raw = (document.getElementById('theme-color').value || '').trim();
+            const accentEl = document.getElementById('theme-color');
+            const raw = (accentEl ? accentEl.value : '').trim();
             const accent = /^#[0-9a-f]{6}$/i.test(raw) ? raw : '#f4f4f4';
-            const font = document.getElementById('font-select').value;
+            const fontEl = document.getElementById('font-select');
+            const font = fontEl ? fontEl.value : 'Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif';
             const root = document.documentElement;
             root.style.setProperty('--accent', accent);
             root.style.setProperty('--accent-glow', borealisAlpha(accent, 0.06));
             root.style.setProperty('--accent-glow-strong', borealisAlpha(accent, 0.14));
             root.style.setProperty('--font', font);
-            localStorage.setItem('borealis_theme', JSON.stringify({ accent: accent, font: font }));
+            const pickerEl = document.getElementById('theme-picker');
+            if (pickerEl) pickerEl.value = accent;
+            try { localStorage.setItem('borealis_theme', JSON.stringify({ accent: accent, font: font })); } catch (e) {}
+            syncPresetHighlight();
             debouncedSyncSettings();
         }
 
@@ -13444,12 +14046,45 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         function applyBackground(type, val) {
             const root = document.documentElement;
             const bgUrlInput = document.getElementById('bg-url');
-            const currentImg = bgUrlInput.value;
-            if (type === 'color') { root.style.setProperty('--bg', val); if (!currentImg || currentImg === 'none') root.style.setProperty('--sidebar-bg', val); }
-            else if (type === 'url') { root.style.setProperty('--bg-image', val && val !== 'none' ? 'url(' + val + ')' : 'none'); }
+            const bgPicker = document.getElementById('bg-picker');
+            const bgText = document.getElementById('bg-color-text');
+            const blurInput = document.getElementById('bg-blur-input');
+            const brightInput = document.getElementById('bg-bright-input');
+            if (!bgUrlInput || !bgPicker || !blurInput || !brightInput) return;
+            const currentImg = bgUrlInput.value.trim();
+            if (type === 'color-text') {
+                let v = String(val || '').trim();
+                if (/^#[0-9a-f]{3}$/i.test(v)) v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+                if (!/^#[0-9a-f]{6}$/i.test(v)) return;
+                type = 'color';
+                val = v;
+            }
+            if (type === 'color') {
+                root.style.setProperty('--bg', val);
+                if (!currentImg || currentImg === 'none') root.style.setProperty('--sidebar-bg', val);
+                if (bgPicker && /^#[0-9a-f]{6}$/i.test(val)) bgPicker.value = val;
+                if (bgText) bgText.value = val;
+            }
+            else if (type === 'url') {
+                const u = String(val || '').trim();
+                root.style.setProperty('--bg-image', u && u !== 'none' ? 'url(' + u + ')' : 'none');
+                root.style.setProperty('--sidebar-bg', u && u !== 'none' ? 'transparent' : bgPicker.value);
+            }
             else if (type === 'blur') { root.style.setProperty('--bg-blur', val + 'px'); }
             else if (type === 'brightness') { root.style.setProperty('--bg-brightness', val + '%'); }
-            localStorage.setItem('borealis_bg', JSON.stringify({ url: currentImg, blur: document.getElementById('bg-blur-input').value, brightness: document.getElementById('bg-bright-input').value }));
+            const blurValEl = document.getElementById('bg-blur-val');
+            if (blurValEl) blurValEl.textContent = blurInput.value + 'px';
+            const brightValEl = document.getElementById('bg-bright-val');
+            if (brightValEl) brightValEl.textContent = brightInput.value + '%';
+            try {
+                localStorage.setItem('borealis_bg', JSON.stringify({
+                    color: bgPicker.value,
+                    url: currentImg,
+                    blur: blurInput.value,
+                    brightness: brightInput.value
+                }));
+            } catch (e) {}
+            syncPresetHighlight();
             debouncedSyncSettings();
         }
 
@@ -13460,13 +14095,661 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
             if (theme.font) document.getElementById('font-select').value = theme.font;
             applyTheme();
             const bg = JSON.parse(localStorage.getItem('borealis_bg') || '{}');
-            if (bg.url) { document.getElementById('bg-url').value = bg.url; applyBackground('url', bg.url); }
-            if (bg.blur) { document.getElementById('bg-blur-input').value = bg.blur; applyBackground('blur', bg.blur); }
-            if (bg.brightness) { document.getElementById('bg-bright-input').value = bg.brightness; applyBackground('brightness', bg.brightness); }
+            const bgPicker = document.getElementById('bg-picker');
+            const bgText = document.getElementById('bg-color-text');
+            if (bg.color && /^#[0-9a-f]{6}$/i.test(bg.color)) {
+                if (bgPicker) bgPicker.value = bg.color;
+                if (bgText) bgText.value = bg.color;
+                applyBackground('color', bg.color);
+            }
+            const bgUrl = document.getElementById('bg-url');
+            if (bg.url) { bgUrl.value = bg.url; applyBackground('url', bg.url); }
+            const blurEl = document.getElementById('bg-blur-input');
+            if (bg.blur !== undefined && bg.blur !== '') { blurEl.value = bg.blur; applyBackground('blur', bg.blur); }
+            const brightEl = document.getElementById('bg-bright-input');
+            if (bg.brightness !== undefined && bg.brightness !== '') { brightEl.value = bg.brightness; applyBackground('brightness', bg.brightness); }
             const cloak = JSON.parse(localStorage.getItem('borealis_cloak') || '{}');
             if (cloak.title) document.getElementById('cloak-title').value = cloak.title;
             if (cloak.icon) document.getElementById('cloak-icon').value = cloak.icon;
-            if (cloak.title) document.title = cloak.title;
+            if (cloak.title || cloak.icon) applyCloak();
+        }
+
+        // ================================================================
+        // SETTINGS // CONTROL CENTER + HACK LAYER
+        // ================================================================
+        var SETTINGS_TAB_KEY = 'borealis_settings_tab';
+        var HACKS_KEY = 'borealis_hacks';
+        var HACK_CSS_KEY = 'borealis_hack_css';
+        var HACK_CSS_NODE_ID = 'hack-custom-css';
+        var HACK_DEFAULTS = {
+            hackMode: false, rgb: false, scanlines: false, scanlinesIntensity: 35,
+            glitch: false, sparks: false, keySounds: false, cursor: 'default',
+            radius: 11, reduceMotion: false
+        };
+        var THEME_PRESETS = {
+            obsidian: { name: 'Obsidian', accent: '#f4f4f4', bg: '#000000', font: 'Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif' },
+            terminal: { name: 'Terminal', accent: '#39ff14', bg: '#000000', font: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' },
+            synthwave: { name: 'Synthwave', accent: '#ff4fd8', bg: '#0d0221', font: 'Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif' },
+            ice: { name: 'Cyber Ice', accent: '#66e0ff', bg: '#02070d', font: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif' },
+            blood: { name: 'Blood Moon', accent: '#ff3b3b', bg: '#050000', font: 'Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif' },
+            amber: { name: 'Amber', accent: '#ffb000', bg: '#070500', font: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' },
+            violet: { name: 'Ultraviolet', accent: '#a78bfa', bg: '#05030d', font: 'system-ui, -apple-system, Segoe UI, Roboto, sans-serif' },
+            matrix: { name: 'Matrix', accent: '#00ff9c', bg: '#000000', font: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' }
+        };
+        var ACCENT_SWATCHES = ['#f4f4f4', '#39ff14', '#00ff9c', '#66e0ff', '#4f7cff', '#a78bfa', '#ff4fd8', '#ff3b3b', '#ffb000', '#ffd166'];
+        var _hacks = null;
+        var _hackModeApplied = false;
+        var _rgbTimer = null;
+        var _rgbHue = 0;
+        var _keySoundCtx = null;
+        var _hackConsoleHistory = [];
+        var _hackConsoleHistoryIdx = -1;
+        var _consoleBooted = false;
+        var _sparks = [];
+        var _sparksRaf = null;
+
+        function getHacks() {
+            if (_hacks) return _hacks;
+            var stored = {};
+            try { stored = JSON.parse(localStorage.getItem(HACKS_KEY) || '{}') || {}; } catch (e) {}
+            _hacks = Object.assign({}, HACK_DEFAULTS, stored);
+            if (['default', 'crosshair', 'neon'].indexOf(_hacks.cursor) === -1) _hacks.cursor = 'default';
+            return _hacks;
+        }
+
+        function saveHacks(patch) {
+            var next = Object.assign({}, getHacks(), patch || {});
+            _hacks = next;
+            localStorage.setItem(HACKS_KEY, JSON.stringify(next));
+            debouncedSyncSettings();
+        }
+
+        function hexToHue(hex) {
+            var h = String(hex || '').replace('#', '');
+            if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+            if (!/^[0-9a-f]{6}$/i.test(h)) return 0;
+            var r = parseInt(h.slice(0, 2), 16) / 255;
+            var g = parseInt(h.slice(2, 4), 16) / 255;
+            var b = parseInt(h.slice(4, 6), 16) / 255;
+            var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+            if (d === 0) return 0;
+            var hue;
+            if (mx === r) hue = ((g - b) / d) % 6;
+            else if (mx === g) hue = (b - r) / d + 2;
+            else hue = (r - g) / d + 4;
+            hue *= 60;
+            return (hue + 360) % 360;
+        }
+
+        function startRgbCycle() {
+            if (_rgbTimer) return;
+            var root = document.documentElement;
+            var colorEl = document.getElementById('theme-color');
+            _rgbHue = hexToHue(colorEl ? colorEl.value : '#f4f4f4');
+            _rgbTimer = setInterval(function() {
+                _rgbHue = (_rgbHue + 1.5) % 360;
+                root.style.setProperty('--accent', 'hsl(' + _rgbHue.toFixed(1) + ', 100%, 60%)');
+                root.style.setProperty('--accent-glow', 'hsla(' + _rgbHue.toFixed(1) + ', 100%, 60%, 0.07)');
+                root.style.setProperty('--accent-glow-strong', 'hsla(' + _rgbHue.toFixed(1) + ', 100%, 60%, 0.18)');
+            }, 60);
+        }
+
+        function stopRgbCycle() {
+            if (_rgbTimer) { clearInterval(_rgbTimer); _rgbTimer = null; }
+            if (typeof applyTheme === 'function') applyTheme();
+        }
+
+        function _hackKeySound(e) {
+            if (!getHacks().keySounds) return;
+            if (e.metaKey || e.ctrlKey || e.altKey) return;
+            if (e.key.length !== 1 && e.key !== 'Backspace' && e.key !== 'Enter') return;
+            try {
+                if (!_keySoundCtx) _keySoundCtx = new (window.AudioContext || window.webkitAudioContext)();
+                var ctx = _keySoundCtx;
+                if (ctx.state === 'suspended') ctx.resume();
+                var osc = ctx.createOscillator();
+                var gain = ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.value = 520 + Math.random() * 380;
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                var t = ctx.currentTime;
+                gain.gain.setValueAtTime(0.018, t);
+                gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
+                osc.start(t);
+                osc.stop(t + 0.04);
+            } catch (err) {}
+        }
+
+        function _sparkResize() {
+            var c = document.getElementById('fx-sparks');
+            if (!c) return;
+            c.width = window.innerWidth;
+            c.height = window.innerHeight;
+        }
+
+        function _spawnSparks(x, y) {
+            if (!getHacks().sparks) return;
+            var accent = '#f4f4f4';
+            try { accent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || accent; } catch (e) {}
+            for (var i = 0; i < 16; i++) {
+                var a = Math.random() * Math.PI * 2;
+                var sp = 1.2 + Math.random() * 4.2;
+                _sparks.push({
+                    x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.6,
+                    life: 1, decay: 0.018 + Math.random() * 0.03, size: 1.2 + Math.random() * 2.2,
+                    color: i % 4 === 0 ? '#ffffff' : accent
+                });
+            }
+            if (!_sparksRaf) _sparksRaf = requestAnimationFrame(_drawSparks);
+        }
+
+        function _drawSparks() {
+            var c = document.getElementById('fx-sparks');
+            if (!c) { _sparksRaf = null; return; }
+            var ctx = c.getContext('2d');
+            if (!ctx) { _sparksRaf = null; return; }
+            ctx.clearRect(0, 0, c.width, c.height);
+            for (var i = _sparks.length - 1; i >= 0; i--) {
+                var p = _sparks[i];
+                p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.vx *= 0.985; p.vy *= 0.985;
+                p.life -= p.decay;
+                if (p.life <= 0) { _sparks.splice(i, 1); continue; }
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+            if (_sparks.length) _sparksRaf = requestAnimationFrame(_drawSparks);
+            else { ctx.clearRect(0, 0, c.width, c.height); _sparksRaf = null; }
+        }
+
+        function glitchPulse() {
+            var g = document.getElementById('fx-glitch');
+            if (!g) return;
+            g.classList.remove('fx-pulse');
+            void g.offsetWidth;
+            g.classList.add('fx-pulse');
+            setTimeout(function() { g.classList.remove('fx-pulse'); }, 1400);
+        }
+
+        function syncPresetHighlight() {
+            var accentEl = document.getElementById('theme-color');
+            var bgPicker = document.getElementById('bg-picker');
+            var currentAccent = accentEl ? accentEl.value.trim().toLowerCase() : '';
+            var currentBg = bgPicker ? bgPicker.value.trim().toLowerCase() : '#000000';
+            document.querySelectorAll('.set-preset[data-preset]').forEach(function(btn) {
+                var p = THEME_PRESETS[btn.getAttribute('data-preset')];
+                btn.classList.toggle('active', !!p && p.accent.toLowerCase() === currentAccent && p.bg.toLowerCase() === currentBg);
+            });
+        }
+
+        function setAccent(hex) {
+            var v = String(hex || '').trim();
+            if (v.length === 4 && v.charAt(0) === '#') v = '#' + v[1] + v[1] + v[2] + v[2] + v[3] + v[3];
+            if (!/^#[0-9a-f]{6}$/i.test(v)) return;
+            var accentEl = document.getElementById('theme-color');
+            var pickerEl = document.getElementById('theme-picker');
+            if (accentEl) accentEl.value = v;
+            if (pickerEl) pickerEl.value = v;
+            applyTheme();
+        }
+
+        function applyThemePreset(key) {
+            var p = THEME_PRESETS[key];
+            if (!p) return;
+            var accentEl = document.getElementById('theme-color');
+            var pickerEl = document.getElementById('theme-picker');
+            var fontEl = document.getElementById('font-select');
+            var bgUrlEl = document.getElementById('bg-url');
+            var bgPicker = document.getElementById('bg-picker');
+            var bgText = document.getElementById('bg-color-text');
+            if (accentEl) accentEl.value = p.accent;
+            if (pickerEl) pickerEl.value = p.accent;
+            if (fontEl) fontEl.value = p.font;
+            applyTheme();
+            if (bgUrlEl && bgUrlEl.value.trim()) bgUrlEl.value = '';
+            applyBackground('url', '');
+            if (bgPicker) bgPicker.value = p.bg;
+            if (bgText) bgText.value = p.bg;
+            applyBackground('color', p.bg);
+            hackConsoleLog('preset -> ' + p.name.toLowerCase(), 'hc-ok');
+        }
+
+        function applyHackSettings(opts) {
+            opts = opts || {};
+            var h = getHacks();
+            var body = document.body;
+            var root = document.documentElement;
+            var wantHack = !!h.hackMode;
+            body.classList.toggle('hack-mode', wantHack);
+
+            if (!_hackModeApplied && wantHack) {
+                setAmbientTheme('matrix', false);
+            } else if (_hackModeApplied && !wantHack) {
+                setAmbientTheme(localStorage.getItem('borealis-ambient-theme') || 'none', false);
+            }
+            _hackModeApplied = wantHack;
+
+            body.classList.toggle('fx-scanlines', !!h.scanlines);
+            body.classList.toggle('fx-glitch', !!h.glitch);
+            body.classList.toggle('fx-sparks', !!h.sparks);
+            root.classList.toggle('reduce-motion', !!h.reduceMotion);
+            body.setAttribute('data-cursor', h.cursor || 'default');
+            root.style.setProperty('--scanline-opacity', (Number(h.scanlinesIntensity) || 35) / 100);
+
+            var r = Number(h.radius);
+            if (!isFinite(r)) r = 11;
+            r = Math.max(0, Math.min(24, Math.round(r)));
+            if (!wantHack) {
+                root.style.setProperty('--radius-sm', Math.max(0, r - 2) + 'px');
+                root.style.setProperty('--radius', r + 'px');
+                root.style.setProperty('--radius-lg', (r + 3) + 'px');
+            } else {
+                root.style.removeProperty('--radius-sm');
+                root.style.removeProperty('--radius');
+                root.style.removeProperty('--radius-lg');
+            }
+            if (h.rgb) startRgbCycle(); else stopRgbCycle();
+
+            var pill = document.getElementById('setHackPill');
+            if (pill) pill.classList.toggle('active', wantHack);
+            document.querySelectorAll('[data-set-toggle]').forEach(function(el) {
+                var k = el.getAttribute('data-set-toggle');
+                var on = !!h[k];
+                el.classList.toggle('active', on);
+                el.setAttribute('aria-checked', on ? 'true' : 'false');
+            });
+
+            if (opts.syncInputs !== false) {
+                var radiusEl = document.getElementById('set-radius');
+                if (radiusEl) radiusEl.value = r;
+                var radiusVal = document.getElementById('set-radius-val');
+                if (radiusVal) radiusVal.textContent = r + 'px';
+                var scanEl = document.getElementById('set-scanline-range');
+                if (scanEl) scanEl.value = h.scanlinesIntensity;
+                var scanVal = document.getElementById('set-scanline-val');
+                if (scanVal) scanVal.textContent = h.scanlinesIntensity + '%';
+                var cursorEl = document.getElementById('set-cursor-select');
+                if (cursorEl) cursorEl.value = h.cursor || 'default';
+            }
+        }
+
+        function setToggle(key) {
+            var aliases = { rainbow: 'rgb', scanline: 'scanlines', sound: 'keySounds', keysounds: 'keySounds', keysound: 'keySounds', motion: 'reduceMotion', reducemotion: 'reduceMotion', hack: 'hackMode', hackmode: 'hackMode' };
+            if (aliases[key]) key = aliases[key];
+            if (!(key in HACK_DEFAULTS) || typeof HACK_DEFAULTS[key] !== 'boolean') return;
+            var patch = {};
+            patch[key] = !getHacks()[key];
+            saveHacks(patch);
+            applyHackSettings();
+            if (key === 'hackMode') hackConsoleLog(patch[key] ? 'hack mode engaged.' : 'hack mode off.', 'hc-ok');
+        }
+
+        function setHackRange(key, value) {
+            var num = Number(value);
+            if (!isFinite(num)) return;
+            var patch = {};
+            if (key === 'radius') patch.radius = Math.max(0, Math.min(24, Math.round(num)));
+            else if (key === 'scanlinesIntensity') patch.scanlinesIntensity = Math.max(0, Math.min(100, Math.round(num)));
+            else return;
+            saveHacks(patch);
+            applyHackSettings();
+        }
+
+        function setHackCursor(value) {
+            if (['default', 'crosshair', 'neon'].indexOf(value) === -1) return;
+            saveHacks({ cursor: value });
+            applyHackSettings();
+        }
+
+        function resetHacks() {
+            _hacks = Object.assign({}, HACK_DEFAULTS);
+            try { localStorage.setItem(HACKS_KEY, JSON.stringify(_hacks)); } catch (e) {}
+            applyHackSettings();
+            debouncedSyncSettings();
+        }
+
+        function switchSettingsTab(tab) {
+            var tabs = document.querySelectorAll('.set-tab');
+            var panels = document.querySelectorAll('.settings-panel');
+            var found = false;
+            tabs.forEach(function(t) {
+                if (t.getAttribute('data-stab') === tab) found = true;
+            });
+            if (!found) tab = 'appearance';
+            tabs.forEach(function(t) {
+                var on = t.getAttribute('data-stab') === tab;
+                t.classList.toggle('active', on);
+                t.setAttribute('aria-selected', on ? 'true' : 'false');
+            });
+            panels.forEach(function(p) {
+                p.classList.toggle('active', p.getAttribute('data-spanel') === tab);
+            });
+            try { localStorage.setItem(SETTINGS_TAB_KEY, tab); } catch (e) {}
+            if (tab === 'network' && typeof renderWispDash === 'function') renderWispDash();
+        }
+
+        function openHackConsole() {
+            nav('settings');
+            switchSettingsTab('hacks');
+            setTimeout(function() {
+                var input = document.getElementById('hackConsoleInput');
+                if (!input) return;
+                var card = input.closest ? input.closest('.set-card') : null;
+                if (card && card.scrollIntoView) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
+                try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+            }, 90);
+        }
+
+        function hackConsoleLog(text, cls) {
+            var out = document.getElementById('hackConsoleOut');
+            if (!out) return;
+            var line = document.createElement('div');
+            if (cls) line.className = cls;
+            line.textContent = text;
+            out.appendChild(line);
+            out.scrollTop = out.scrollHeight;
+        }
+
+        function bootHackConsole() {
+            if (_consoleBooted) return;
+            _consoleBooted = true;
+            hackConsoleLog('Borealis Hack Console v2', 'hc-ok');
+            hackConsoleLog('Type "help" for commands. Try "banner".', 'hc-sys');
+        }
+
+        function hackConsoleKey(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                var input = e.target;
+                var raw = input.value;
+                input.value = '';
+                if (raw.trim()) {
+                    _hackConsoleHistory.unshift(raw.trim());
+                    if (_hackConsoleHistory.length > 60) _hackConsoleHistory.pop();
+                }
+                _hackConsoleHistoryIdx = -1;
+                hackConsoleLog('❯ ' + raw, 'hc-sys');
+                runHackCommand(raw);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (_hackConsoleHistoryIdx < _hackConsoleHistory.length - 1) _hackConsoleHistoryIdx++;
+                e.target.value = _hackConsoleHistory[_hackConsoleHistoryIdx] || '';
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (_hackConsoleHistoryIdx > 0) _hackConsoleHistoryIdx--;
+                else _hackConsoleHistoryIdx = -1;
+                e.target.value = _hackConsoleHistoryIdx >= 0 ? (_hackConsoleHistory[_hackConsoleHistoryIdx] || '') : '';
+            }
+        }
+
+        function hackChip(cmd) {
+            hackConsoleLog('❯ ' + cmd, 'hc-sys');
+            runHackCommand(cmd);
+        }
+
+        function runHackCommand(raw) {
+            var line = String(raw || '').trim();
+            if (!line) return '';
+            var parts = line.split(/\s+/);
+            var cmd = parts.shift().toLowerCase();
+            var rest = line.slice(cmd.length).trim();
+            var arg = parts[0] ? parts[0].toLowerCase() : '';
+            var say = function(t, c) { hackConsoleLog(t, c || ''); return t; };
+            var out;
+            var key;
+            var hex;
+            var bghex;
+            var ce;
+            var ta;
+            switch (cmd) {
+                case 'help': case '?': case 'man':
+                    [
+                        'help                  show this list',
+                        'hack on|off           terminal skin (green + mono + matrix)',
+                        'rainbow on|off        cycle the accent through the color wheel',
+                        'glitch                fire a screen glitch burst',
+                        'matrix|stars|aurora|grid|none [on|off]   ambient background',
+                        'toggle <name>         rgb, scanlines, glitch, sparks, keysounds, reducemotion, hackmode',
+                        'theme <#hex>          set accent color',
+                        'bg <#hex>             set background color',
+                        'cloak <title...>      set the tab title',
+                        'goto <page>           home, games, proxy, chat, account, settings',
+                        'clock <format>        24h-s, 24h, 12h-s, 12h, off',
+                        'css <rules>           append custom CSS (or use the box above)',
+                        'banner / whoami / date',
+                        'reset                 turn off every hack effect',
+                        'clear                 clear this console'
+                    ].forEach(function(l) { hackConsoleLog('  ' + l, 'hc-sys'); });
+                    break;
+                case 'clear': case 'cls':
+                    out = document.getElementById('hackConsoleOut');
+                    if (out) out.innerHTML = '';
+                    break;
+                case 'banner':
+                    hackConsoleLog([
+                        '  ██████╗  ██████╗ ██████╗ ███████╗ █████╗ ██╗     ██╗███████╗',
+                        '  ██╔══██╗██╔═══██╗██╔══██╗██╔════╝██╔══██╗██║     ██║██╔════╝',
+                        '  ██████╔╝██║   ██║██████╔╝█████╗  ███████║██║     ██║███████╗',
+                        '  ██╔══██╗██║   ██║██╔══██╗██╔══╝  ██╔══██║██║     ██║╚════██║',
+                        '  ██████╔╝╚██████╔╝██║  ██║███████╗██║  ██║███████╗██║███████║',
+                        '  ╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚══════╝╚═╝╚══════╝',
+                        '  hackable edition // window.borealis is yours'
+                    ].join('\n'), 'hc-ok');
+                    break;
+                case 'hack': case 'hackmode':
+                    if (arg === 'on' || arg === 'off') {
+                        if (!!getHacks().hackMode !== (arg === 'on')) setToggle('hackMode');
+                        say('hack mode ' + arg + '.', 'hc-ok');
+                    } else if (arg === 'toggle' || !arg) {
+                        setToggle('hackMode');
+                        say('hack mode ' + (getHacks().hackMode ? 'on' : 'off') + '.', 'hc-ok');
+                    } else say('usage: hack on|off', 'hc-err');
+                    break;
+                case 'rainbow': case 'rgb':
+                    if (arg === 'on' || arg === 'off') {
+                        if (!!getHacks().rgb !== (arg === 'on')) setToggle('rgb');
+                        say('rainbow ' + arg + '.', 'hc-ok');
+                    } else {
+                        setToggle('rgb');
+                        say('rainbow ' + (getHacks().rgb ? 'on' : 'off') + '.', 'hc-ok');
+                    }
+                    break;
+                case 'toggle': {
+                    var map = { rainbow: 'rgb', rgb: 'rgb', scanlines: 'scanlines', scanline: 'scanlines', glitch: 'glitch', sparks: 'sparks', sounds: 'keySounds', keysounds: 'keySounds', keysound: 'keySounds', motion: 'reduceMotion', reducemotion: 'reduceMotion', hack: 'hackMode', hackmode: 'hackMode' };
+                    key = map[arg];
+                    if (!key) { say('unknown toggle: ' + (arg || '(none)') + '. try: rgb, scanlines, glitch, sparks, keysounds, reducemotion, hackmode', 'hc-err'); break; }
+                    setToggle(key);
+                    say(key + ' -> ' + (getHacks()[key] ? 'on' : 'off'), 'hc-ok');
+                    break;
+                }
+                case 'glitch':
+                    glitchPulse();
+                    say('glitch burst.', 'hc-ok');
+                    break;
+                case 'matrix': case 'stars': case 'aurora': case 'grid': case 'none': {
+                    var on = arg !== 'off';
+                    if (cmd === 'none') on = false;
+                    var nextAmbient = on ? cmd : 'none';
+                    setAmbientTheme(nextAmbient);
+                    say('ambient -> ' + nextAmbient, 'hc-ok');
+                    break;
+                }
+                case 'theme': case 'accent':
+                    hex = arg.charAt(0) === '#' ? arg : '#' + arg;
+                    if (!/^#[0-9a-f]{6}$/i.test(hex)) { say('usage: theme #39ff14', 'hc-err'); break; }
+                    setAccent(hex);
+                    say('accent -> ' + hex, 'hc-ok');
+                    break;
+                case 'bg':
+                    bghex = arg.charAt(0) === '#' ? arg : '#' + arg;
+                    if (!/^#[0-9a-f]{6}$/i.test(bghex)) { say('usage: bg #0d0221', 'hc-err'); break; }
+                    var bgp = document.getElementById('bg-picker');
+                    if (bgp) bgp.value = bghex;
+                    applyBackground('color', bghex);
+                    say('background -> ' + bghex, 'hc-ok');
+                    break;
+                case 'cloak':
+                    if (!rest) { say('usage: cloak New Tab Title', 'hc-err'); break; }
+                    var ct = document.getElementById('cloak-title');
+                    if (ct) { ct.value = rest; applyCloak(); }
+                    say('tab title -> ' + rest, 'hc-ok');
+                    break;
+                case 'goto': case 'go': {
+                    var pages = ['home', 'games', 'proxy', 'chat', 'account', 'settings'];
+                    if (pages.indexOf(arg) === -1) { say('usage: goto <' + pages.join('|') + '>', 'hc-err'); break; }
+                    nav(arg);
+                    say('navigated -> ' + arg, 'hc-ok');
+                    break;
+                }
+                case 'clock': {
+                    var formats = ['24h-s', '24h', '12h-s', '12h', 'off'];
+                    if (formats.indexOf(arg) === -1) { say('usage: clock <24h-s|24h|12h-s|12h|off>', 'hc-err'); break; }
+                    ce = document.getElementById('clock-format-select');
+                    if (ce) { ce.value = arg; saveConfig(); updateClock(); }
+                    say('clock -> ' + arg, 'hc-ok');
+                    break;
+                }
+                case 'css':
+                    if (!rest) { say('usage: css <rules>  (or use the Custom CSS box)', 'hc-err'); break; }
+                    ta = document.getElementById('hackCssInput');
+                    if (ta) ta.value = (ta.value ? ta.value + '\n' : '') + rest;
+                    applyCustomCssFromInput();
+                    say('css applied.', 'hc-ok');
+                    break;
+                case 'whoami':
+                    say('operator@borealis  //  root in your own browser', 'hc-ok');
+                    break;
+                case 'date': case 'time':
+                    say(new Date().toString());
+                    break;
+                case 'reset':
+                    resetHacks();
+                    say('all hack effects off. theme restored.', 'hc-ok');
+                    break;
+                case 'sudo':
+                    say('nice try. you already have root here.', 'hc-ok');
+                    break;
+                case 'exit': case 'quit':
+                    say('there is no exit. only more settings.', 'hc-sys');
+                    break;
+                default:
+                    say('unknown command: ' + cmd + '  (type "help")', 'hc-err');
+            }
+            return '';
+        }
+
+        function applyCustomCss(css) {
+            var styleEl = document.getElementById(HACK_CSS_NODE_ID);
+            if (!styleEl) {
+                styleEl = document.createElement('style');
+                styleEl.id = HACK_CSS_NODE_ID;
+                document.head.appendChild(styleEl);
+            }
+            styleEl.textContent = css || '';
+        }
+
+        function applyCustomCssFromInput() {
+            var ta = document.getElementById('hackCssInput');
+            var css = ta ? ta.value : '';
+            try { localStorage.setItem(HACK_CSS_KEY, css); } catch (e) {}
+            applyCustomCss(css);
+            debouncedSyncSettings();
+        }
+
+        function clearCustomCss() {
+            var ta = document.getElementById('hackCssInput');
+            if (ta) ta.value = '';
+            try { localStorage.removeItem(HACK_CSS_KEY); } catch (e) {}
+            applyCustomCss('');
+        }
+
+        function resetAllSettings() {
+            if (!confirm('Reset all Borealis settings on this device? Account, chats and favorites stay.')) return;
+            var keys = ['borealis_theme', 'borealis_bg', 'borealis_cloak', 'borealis_cloak_presets', 'borealis_shortcuts', 'borealis_config', 'borealis-nav', 'borealis-ambient-theme', 'borealis-wisp', 'borealis-wisp-servers', 'borealis-wisp-latency', 'borealis-wisp-auto', 'borealis_movie_embed', 'borealis_hacks', 'borealis_hack_css', 'borealis_settings_tab'];
+            keys.forEach(function(k) { try { localStorage.removeItem(k); } catch (e) {} });
+            location.reload();
+        }
+
+        function renderSettingsUi() {
+            var presetGrid = document.getElementById('setThemePresets');
+            if (presetGrid && !presetGrid.childElementCount) {
+                Object.keys(THEME_PRESETS).forEach(function(key) {
+                    var p = THEME_PRESETS[key];
+                    var btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'set-preset';
+                    btn.setAttribute('data-preset', key);
+                    btn.onclick = function() { applyThemePreset(key); };
+                    btn.innerHTML = '<span class="set-swatch" style="background:' + p.accent + '"></span><span>' + p.name + '</span>';
+                    presetGrid.appendChild(btn);
+                });
+            }
+            var swatches = document.getElementById('setAccentSwatches');
+            if (swatches && !swatches.childElementCount) {
+                ACCENT_SWATCHES.forEach(function(hex) {
+                    var b = document.createElement('button');
+                    b.type = 'button';
+                    b.className = 'set-swatch-btn';
+                    b.style.background = hex;
+                    b.title = hex;
+                    b.setAttribute('aria-label', 'Accent ' + hex);
+                    b.onclick = function() { setAccent(hex); };
+                    swatches.appendChild(b);
+                });
+            }
+        }
+
+        function initSettingsEngine() {
+            renderSettingsUi();
+            var savedTab = 'appearance';
+            try { savedTab = localStorage.getItem(SETTINGS_TAB_KEY) || 'appearance'; } catch (e) {}
+            switchSettingsTab(savedTab);
+            var css = '';
+            try { css = localStorage.getItem(HACK_CSS_KEY) || ''; } catch (e) {}
+            var ta = document.getElementById('hackCssInput');
+            if (ta) ta.value = css;
+            applyCustomCss(css);
+
+            document.addEventListener('keydown', _hackKeySound, true);
+            document.addEventListener('pointerdown', function(e) {
+                if (getHacks().sparks) _spawnSparks(e.clientX, e.clientY);
+            }, true);
+            window.addEventListener('resize', _sparkResize);
+            _sparkResize();
+
+            document.querySelectorAll('[data-set-toggle]').forEach(function(el) {
+                el.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setToggle(el.getAttribute('data-set-toggle'));
+                    }
+                });
+            });
+
+            applyHackSettings();
+            syncPresetHighlight();
+            bootHackConsole();
+
+            window.borealis = {
+                version: '2.0',
+                runCommand: runHackCommand,
+                toggle: setToggle,
+                setAccent: setAccent,
+                setPreset: applyThemePreset,
+                setAmbient: function(t) { setAmbientTheme(t); },
+                openConsole: openHackConsole,
+                setCss: function(cssText) {
+                    var el = document.getElementById('hackCssInput');
+                    if (el) el.value = cssText || '';
+                    applyCustomCssFromInput();
+                },
+                reset: resetAllSettings,
+                get hacks() { return Object.assign({}, getHacks()); }
+            };
         }
 
         // --- GAMES ---
@@ -16086,7 +17369,6 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         loadTheme();
         loadConfig();
         initYjs();
-        loadNavPosition();
         renderShortcuts();
         renderCloakPresets();
         initGameOverlay();
@@ -17148,6 +18430,7 @@ Resources:`;for(let t of c){if(!t||typeof t!=`string`)throw Error(`@supabase/aut
         var sel = document.getElementById('theme-select');
         if (sel) sel.value = savedTheme;
         setAmbientTheme(savedTheme);
+        initSettingsEngine();
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && !paletteOpen) {
