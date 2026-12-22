@@ -1,13 +1,12 @@
 # Borealis
 
-A dark, minimal web hub with a proxy browser, games, chat, music and movies. It is one static page (`index.html`) plus small proxy and admin files, deployed on Vercel.
+A dark, minimal web hub with a proxy browser, games and chat. It is one static page (`index.html`) plus small proxy and admin files, deployed on Vercel.
 
 ## What is inside
 
 - **Proxy** — browse other sites inside Borealis.
 - **Games** — browser games with saves and multiplayer.
 - **Chat** — channels for users.
-- **Music and movies** — search, play and save favourites.
 - **Account and settings** — profiles, themes, backgrounds and nav layout.
 
 ## Run locally
