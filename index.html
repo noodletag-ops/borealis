@@ -4575,6 +4575,46 @@
         .ach-toast-name { margin-top: 3px; color: var(--text); font-size: 0.88rem; font-weight: 600; }
         .ach-toast-desc { margin-top: 2px; color: var(--text-2); font-size: 0.7rem; }
 
+        /* ---------- NOTICE TOAST ---------- */
+        .notice-toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9001;
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            max-width: 340px;
+            padding: 11px 14px;
+            pointer-events: none;
+            background: var(--glass-strong);
+            border: none;
+            border-radius: 14px;
+            box-shadow: var(--shadow-3);
+            backdrop-filter: blur(26px) saturate(160%);
+            opacity: 0;
+            transform: translateY(-10px) scale(0.98);
+            transition: transform 0.3s var(--ease-out), opacity 0.24s;
+        }
+        .notice-toast.show { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+        .notice-toast.below-ach { top: 104px; }
+        .notice-toast-icon {
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; width: 32px; height: 32px;
+            font-size: 0.95rem; line-height: 1;
+            background: #111111; border: 1px solid #202020; border-radius: 9px;
+        }
+        .notice-toast-info { flex: 1; min-width: 0; }
+        .notice-toast-name { color: var(--text); font-size: 0.8rem; font-weight: 600; }
+        .notice-toast-desc { margin-top: 2px; color: var(--text-2); font-size: 0.7rem; line-height: 1.45; }
+        .notice-toast-action {
+            flex-shrink: 0; align-self: center; height: 26px; padding: 0 9px;
+            color: var(--text); font-size: 12px; font-weight: 600;
+            background: #111111; border: 1px solid #242424; border-radius: 8px; cursor: pointer;
+        }
+        .notice-toast-action:hover { background: #191919; }
+        .notice-toast-action[hidden] { display: none; }
+
         /* ---------- MULTIPLAYER OVERLAYS ---------- */
         .mp-overlay {
             position: fixed;
@@ -5052,7 +5092,8 @@
         .palette-modal,
         .user-popup,
         .mp-overlay-body,
-        .ach-toast {
+        .ach-toast,
+        .notice-toast {
             background: #060606;
             border: 1px solid #1d1d1d;
             border-radius: 14px;
@@ -5246,6 +5287,8 @@
             .mp-lobby-code { font-size: 1.05rem; padding: 11px 16px; }
             #chatToast { right: 12px; bottom: 84px; max-width: calc(100% - 24px); }
             .ach-toast { top: 12px; right: 12px; max-width: calc(100% - 24px); }
+            .notice-toast { top: 12px; right: 12px; max-width: calc(100% - 24px); }
+            .notice-toast.below-ach { top: 96px; }
             .vk-inner { flex-wrap: wrap; }
             .vk-arrows { width: 100%; justify-content: flex-end; margin-top: 4px; }
         }
@@ -5342,27 +5385,12 @@
             }
         }
         /* ================================================================
-           SETTINGS // CONTROL CENTER + HACK LAYER
+           SETTINGS // CONTROL CENTER
            ================================================================ */
         .settings-header {
             display: flex; align-items: flex-end; justify-content: space-between;
             gap: 18px; flex-wrap: wrap; margin-bottom: 22px;
         }
-        .set-hack-pill {
-            display: inline-flex; align-items: center; gap: 9px;
-            padding: 9px 14px; color: var(--text-2);
-            font-family: var(--font-mono); font-size: 0.68rem;
-            letter-spacing: 0.08em; text-transform: uppercase;
-            background: #060606; border: 1px solid #1c1c1c; border-radius: 999px;
-            cursor: pointer; transition: color .2s, border-color .2s, background .2s;
-        }
-        .set-hack-pill:hover { color: var(--text); border-color: #3a3a3a; }
-        .set-hack-dot {
-            width: 7px; height: 7px; border-radius: 50%;
-            background: #3a3a3a; transition: background .2s, box-shadow .2s;
-        }
-        .set-hack-pill.active { color: #39ff14; border-color: rgba(57, 255, 20, 0.45); background: rgba(57, 255, 20, 0.06); }
-        .set-hack-pill.active .set-hack-dot { background: #39ff14; box-shadow: 0 0 10px rgba(57, 255, 20, 0.9); }
 
         .settings-shell {
             display: grid; grid-template-columns: 204px minmax(0, 1fr);
@@ -5444,46 +5472,6 @@
         }
         .set-subrow { padding: 2px 0 8px 0; }
 
-        /* hack console */
-        .hack-console {
-            overflow: hidden; background: #020202;
-            border: 1px solid #142014; border-radius: 10px;
-            font-family: var(--font-mono);
-        }
-        .hack-console-out {
-            height: 176px; overflow-y: auto; padding: 10px 12px;
-            color: #9fe89f; font-size: 0.71rem; line-height: 1.65;
-            white-space: pre-wrap; overflow-wrap: anywhere;
-        }
-        .hack-console-out .hc-sys { color: #6b6b6b; }
-        .hack-console-out .hc-err { color: #ff7676; }
-        .hack-console-out .hc-ok { color: #39ff14; }
-        .hack-console-input-row {
-            display: flex; align-items: center; gap: 8px;
-            padding: 8px 12px; border-top: 1px solid #111a11;
-        }
-        .hack-console-prompt { color: #39ff14; font-size: 0.72rem; }
-        input.hack-console-input,
-        input.hack-console-input:hover,
-        input.hack-console-input:focus {
-            flex: 1; min-width: 0; padding: 2px 0; color: #d9ffd2;
-            font-family: var(--font-mono); font-size: 0.73rem;
-            background: transparent; border: 0; border-radius: 0;
-            outline: none; box-shadow: none;
-        }
-        .set-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-        .set-chip {
-            padding: 4px 9px; color: var(--text-dim);
-            font-family: var(--font-mono); font-size: 0.62rem;
-            background: #080808; border: 1px solid #181818; border-radius: 999px;
-            cursor: pointer; transition: color 0.15s, border-color 0.15s;
-        }
-        .set-chip:hover { color: var(--text); border-color: #343434; }
-
-        #hackCssInput {
-            min-height: 132px; font-family: var(--font-mono); font-size: 0.72rem;
-            line-height: 1.6; background: #030303; border-color: #161616;
-        }
         .set-btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
         .set-btn-danger { color: #ff8a8a !important; }
         .set-btn-danger:hover { background: rgba(255, 90, 90, 0.12) !important; color: #ffb3b3 !important; }
@@ -5493,48 +5481,7 @@
             background: #0a0a0a; border: 1px solid #1e1e1e; border-radius: 5px;
         }
 
-        /* ---------- HACK LAYER: EFFECTS ---------- */
-        #fx-scanlines {
-            position: fixed; inset: 0; z-index: 8000; pointer-events: none;
-            opacity: 0; transition: opacity 0.25s var(--ease);
-            background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.55) 0px, rgba(0, 0, 0, 0.55) 1px, transparent 1px, transparent 3px);
-        }
-        body.fx-scanlines #fx-scanlines { opacity: var(--scanline-opacity, 0.35); }
-        #fx-scanlines::after {
-            content: ''; position: absolute; inset: 0;
-            background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.035) 48%, transparent 52%);
-            background-size: 100% 220%; animation: fxScanSweep 7s linear infinite;
-        }
-        @keyframes fxScanSweep { from { background-position: 0 120%; } to { background-position: 0 -120%; } }
-
-        #fx-glitch {
-            position: fixed; inset: 0; z-index: 7999; pointer-events: none; opacity: 0;
-            mix-blend-mode: screen;
-            background:
-                repeating-linear-gradient(0deg, rgba(255, 0, 90, 0.20) 0 2px, transparent 2px 15px, rgba(0, 255, 255, 0.18) 15px 17px, transparent 17px 41px);
-        }
-        body.fx-glitch #fx-glitch { animation: fxGlitchBurst 6.5s steps(1) infinite; }
-        #fx-glitch.fx-pulse { animation: fxGlitchBurst 0.5s steps(1) 2 both !important; }
-        @keyframes fxGlitchBurst {
-            0%, 90%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
-            90.5% { opacity: 0.9; transform: translate(-6px, 1px) skewX(-2deg); clip-path: inset(8% 0 62% 0); }
-            92% { opacity: 0.75; transform: translate(5px, -2px); clip-path: inset(46% 0 28% 0); }
-            93.5% { opacity: 0.85; transform: translate(-3px, 2px) skewX(1.5deg); clip-path: inset(70% 0 6% 0); }
-            95% { opacity: 0.5; transform: translate(3px, 0); clip-path: inset(22% 0 48% 0); }
-            96.5% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
-        }
-
-        #fx-sparks {
-            position: fixed; inset: 0; z-index: 8500; width: 100%; height: 100%;
-            pointer-events: none; opacity: 0; transition: opacity 0.25s;
-        }
-        body.fx-sparks #fx-sparks { opacity: 1; }
-
-        body[data-cursor="crosshair"], body[data-cursor="crosshair"] * { cursor: crosshair !important; }
-        body[data-cursor="neon"], body[data-cursor="neon"] * {
-            cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Ccircle cx='13' cy='13' r='9' fill='none' stroke='%2339ff14' stroke-width='2'/%3E%3Ccircle cx='13' cy='13' r='2.4' fill='%23ffffff'/%3E%3C/svg%3E") 13 13, auto !important;
-        }
-
+        /* ---------- REDUCE MOTION ---------- */
         html.reduce-motion *,
         html.reduce-motion *::before,
         html.reduce-motion *::after {
@@ -5543,45 +5490,6 @@
             transition-duration: 0.001ms !important;
             scroll-behavior: auto !important;
         }
-
-        body.hack-mode {
-            --accent: #39ff14 !important;
-            --accent-2: #27c90f !important;
-            --accent-glow: rgba(57, 255, 20, 0.08) !important;
-            --accent-glow-strong: rgba(57, 255, 20, 0.22) !important;
-            --font: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace !important;
-            --font-display: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace !important;
-            --radius-sm: 2px !important;
-            --radius: 3px !important;
-            --radius-lg: 4px !important;
-            --text: #e8ffe3 !important;
-            --text-2: #9ed79a !important;
-            --text-dim: #5c8a58 !important;
-        }
-        body.hack-mode .sidebar,
-        body.hack-mode .settings-tabs,
-        body.hack-mode .set-card,
-        body.hack-mode .chat-channels { border-color: rgba(57, 255, 20, 0.18); }
-
-        /* neon grid ambient layer */
-        #theme-bg.grid { background: #000; }
-        #theme-bg.grid::before {
-            inset: 0;
-            background-image:
-                linear-gradient(rgba(244, 244, 244, 0.09) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(244, 244, 244, 0.09) 1px, transparent 1px);
-            background-size: 54px 54px;
-            transform: perspective(420px) rotateX(48deg) scale(1.7);
-            transform-origin: 50% 100%;
-            animation: fxGridMove 3.5s linear infinite;
-            -webkit-mask-image: radial-gradient(ellipse 70% 72% at 50% 62%, #000 20%, transparent 78%);
-            mask-image: radial-gradient(ellipse 70% 72% at 50% 62%, #000 20%, transparent 78%);
-        }
-        #theme-bg.grid::after {
-            display: block; inset: 0;
-            background: radial-gradient(60% 42% at 50% 100%, var(--accent-glow-strong), transparent 70%);
-        }
-        @keyframes fxGridMove { from { background-position: 0 0, 0 0; } to { background-position: 0 54px, 0 0; } }
 
         /* ---------- PANIC SCREEN ---------- */
         .cloak-overlay {
@@ -5675,7 +5583,6 @@
         .nt-online { font-size: 0.78rem; }
         .settings-header h2, .games-header h2 { font-size: clamp(2rem, 3.4vw, 2.6rem); }
         .set-tab { font-size: 0.84rem; }
-        .set-hack-pill { font-size: 0.8rem; }
         .set-card-head h3 { font-size: 1.1rem; }
         .set-card-desc { font-size: 0.82rem; }
         .input-group label { font-size: 0.84rem; }
@@ -5684,14 +5591,9 @@
         .set-card > .set-row:first-child { border-top: 0; padding-top: 0; }
         .set-preset-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
         .set-preset { font-size: 0.8rem; }
-        .set-chip { font-size: 0.78rem; }
         .set-kbd { font-size: 0.78rem; }
         .set-range-val { font-size: 0.8rem; }
         #preset-label { font-size: 0.84rem; }
-        .hack-console-out { font-size: 0.84rem; }
-        .hack-console-prompt { font-size: 0.86rem; }
-        input.hack-console-input, input.hack-console-input:hover, input.hack-console-input:focus { font-size: 0.86rem; }
-        #hackCssInput { font-size: 0.84rem; }
         .palette-group-header { font-size: 0.72rem; }
         .palette-item-name { font-size: 0.92rem; }
         .palette-item-hint { font-size: 0.76rem; }
@@ -5796,15 +5698,11 @@
                 <section id="settings" class="view-section" style="display: none;">
             <div class="settings-header">
                 <h2>Settings</h2>
-                <button type="button" class="set-hack-pill" id="setHackPill" onclick="setToggle('hackMode')" title="Toggle hack mode">
-                    <span class="set-hack-dot"></span> Hack mode
-                </button>
             </div>
 
             <div class="settings-shell">
                 <nav class="settings-tabs" id="settingsTabs" role="tablist" aria-label="Settings sections">
                     <button type="button" class="set-tab active" data-stab="appearance" role="tab" onclick="switchSettingsTab('appearance')">Appearance</button>
-                    <button type="button" class="set-tab" data-stab="hacks" role="tab" onclick="switchSettingsTab('hacks')">Hacks</button>
                     <button type="button" class="set-tab" data-stab="stealth" role="tab" onclick="switchSettingsTab('stealth')">Stealth</button>
                     <button type="button" class="set-tab" data-stab="network" role="tab" onclick="switchSettingsTab('network')">Network</button>
                     <button type="button" class="set-tab" data-stab="shortcuts" role="tab" onclick="switchSettingsTab('shortcuts')">Shortcuts</button>
@@ -5850,7 +5748,7 @@
                                 <div class="input-group">
                                     <label for="set-radius">Corner radius</label>
                                     <div class="set-range-row">
-                                        <input type="range" id="set-radius" min="0" max="24" step="1" value="11" oninput="setHackRange('radius', this.value)">
+                                        <input type="range" id="set-radius" min="0" max="24" step="1" value="11" oninput="setUiRange('radius', this.value)">
                                         <span class="set-range-val" id="set-radius-val">11px</span>
                                     </div>
                                 </div>
@@ -5858,7 +5756,7 @@
                                     <div class="set-row-info">
                                         <div class="set-row-title">Reduce motion</div>
                                     </div>
-                                    <div class="toggle-switch" data-set-toggle="reduceMotion" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('reduceMotion')"><div class="toggle-knob"></div></div>
+                                    <div class="toggle-switch" data-ui-toggle="reduceMotion" role="switch" aria-checked="false" tabindex="0" onclick="setUiToggle('reduceMotion')"><div class="toggle-knob"></div></div>
                                 </div>
                             </div>
                         </div>
@@ -5890,6 +5788,15 @@
                                     </select>
                                 </div>
                                 <div class="input-group">
+                                    <label for="theme-select">Ambient background</label>
+                                    <select id="theme-select" onchange="setAmbientTheme(this.value)">
+                                        <option value="none">None</option>
+                                        <option value="stars">Stars</option>
+                                        <option value="aurora">Aurora</option>
+                                        <option value="matrix">Matrix rain</option>
+                                    </select>
+                                </div>
+                                <div class="input-group">
                                     <label for="bg-blur-input">Wallpaper blur</label>
                                     <div class="set-range-row">
                                         <input type="range" id="bg-blur-input" min="0" max="50" value="0" oninput="applyBackground('blur', this.value)">
@@ -5903,114 +5810,6 @@
                                         <span class="set-range-val" id="bg-bright-val">100%</span>
                                     </div>
                                 </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="settings-panel" data-spanel="hacks">
-                        <div class="set-card">
-                            <div class="set-row">
-                                <div class="set-row-info">
-                                    <div class="set-row-title">Hack mode</div>
-                                    <div class="set-row-desc">Terminal skin with green accent, mono type and matrix rain.</div>
-                                </div>
-                                <div class="toggle-switch" data-set-toggle="hackMode" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('hackMode')"><div class="toggle-knob"></div></div>
-                            </div>
-                        </div>
-
-                        <div class="set-card">
-                            <div class="set-card-head">
-                                <h3>Hack console</h3>
-                            </div>
-                            <div class="hack-console">
-                                <div class="hack-console-out" id="hackConsoleOut"></div>
-                                <div class="hack-console-input-row">
-                                    <span class="hack-console-prompt">❯</span>
-                                    <input type="text" class="hack-console-input" id="hackConsoleInput" placeholder="type a command..." autocomplete="off" spellcheck="false" onkeydown="hackConsoleKey(event)">
-                                </div>
-                            </div>
-                            <div class="set-chip-row">
-                                <button type="button" class="set-chip" onclick="hackChip('help')">help</button>
-                                <button type="button" class="set-chip" onclick="hackChip('banner')">banner</button>
-                                <button type="button" class="set-chip" onclick="hackChip('glitch')">glitch</button>
-                                <button type="button" class="set-chip" onclick="hackChip('rainbow on')">rainbow on</button>
-                                <button type="button" class="set-chip" onclick="hackChip('matrix on')">matrix on</button>
-                                <button type="button" class="set-chip" onclick="hackChip('clear')">clear</button>
-                            </div>
-                        </div>
-
-                        <div class="set-card">
-                            <div class="set-card-head">
-                                <h3>Effects</h3>
-                            </div>
-                            <div class="set-row">
-                                <div class="set-row-info">
-                                    <div class="set-row-title">RGB cycle</div>
-                                </div>
-                                <div class="toggle-switch" data-set-toggle="rgb" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('rgb')"><div class="toggle-knob"></div></div>
-                            </div>
-                            <div class="set-row">
-                                <div class="set-row-info">
-                                    <div class="set-row-title">CRT scanlines</div>
-                                </div>
-                                <div class="toggle-switch" data-set-toggle="scanlines" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('scanlines')"><div class="toggle-knob"></div></div>
-                            </div>
-                            <div class="set-subrow">
-                                <div class="set-range-row">
-                                    <input type="range" id="set-scanline-range" min="5" max="80" value="35" oninput="setHackRange('scanlinesIntensity', this.value)" aria-label="Scanline intensity">
-                                    <span class="set-range-val" id="set-scanline-val">35%</span>
-                                </div>
-                            </div>
-                            <div class="set-row">
-                                <div class="set-row-info">
-                                    <div class="set-row-title">Screen glitch</div>
-                                </div>
-                                <div class="toggle-switch" data-set-toggle="glitch" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('glitch')"><div class="toggle-knob"></div></div>
-                            </div>
-                            <div class="set-row">
-                                <div class="set-row-info">
-                                    <div class="set-row-title">Click sparks</div>
-                                </div>
-                                <div class="toggle-switch" data-set-toggle="sparks" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('sparks')"><div class="toggle-knob"></div></div>
-                            </div>
-                            <div class="set-row">
-                                <div class="set-row-info">
-                                    <div class="set-row-title">Keystroke clicks</div>
-                                </div>
-                                <div class="toggle-switch" data-set-toggle="keySounds" role="switch" aria-checked="false" tabindex="0" onclick="setToggle('keySounds')"><div class="toggle-knob"></div></div>
-                            </div>
-                            <div class="set-row">
-                                <div class="set-row-info">
-                                    <div class="set-row-title">Cursor</div>
-                                </div>
-                                <select id="set-cursor-select" onchange="setHackCursor(this.value)" aria-label="Cursor">
-                                    <option value="default">Default</option>
-                                    <option value="crosshair">Crosshair</option>
-                                    <option value="neon">Neon dot</option>
-                                </select>
-                            </div>
-                            <div class="set-row">
-                                <div class="set-row-info">
-                                    <div class="set-row-title">Ambient background</div>
-                                </div>
-                                <select id="theme-select" onchange="setAmbientTheme(this.value)" aria-label="Ambient background">
-                                    <option value="none">None</option>
-                                    <option value="stars">Stars</option>
-                                    <option value="aurora">Aurora</option>
-                                    <option value="matrix">Matrix rain</option>
-                                    <option value="grid">Neon grid</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="set-card">
-                            <div class="set-card-head">
-                                <h3>Custom CSS</h3>
-                            </div>
-                            <textarea id="hackCssInput" spellcheck="false" placeholder="/* example */&#10;.settings-header h2 { color: #39ff14; }"></textarea>
-                            <div class="set-btn-row">
-                                <button type="button" class="preset-btn" onclick="applyCustomCssFromInput()">Apply CSS</button>
-                                <button type="button" class="preset-btn set-btn-danger" onclick="clearCustomCss()">Clear CSS</button>
                             </div>
                         </div>
                     </div>
@@ -6105,10 +5904,6 @@
                                     <label for="sc-games">Games</label>
                                     <input type="text" class="shortcut-input" id="sc-games" readonly onclick="captureShortcut('games')">
                                 </div>
-                                <div class="input-group">
-                                    <label for="sc-console">Hack console</label>
-                                    <input type="text" class="shortcut-input" id="sc-console" readonly onclick="captureShortcut('console')">
-                                </div>
                             </div>
                             <div class="set-btn-row">
                                 <button type="button" class="preset-btn" onclick="resetShortcuts()">Reset shortcuts</button>
@@ -6130,7 +5925,7 @@
                         <div class="set-card">
                             <div class="set-card-head">
                                 <h3>Backup and restore</h3>
-                                <p class="set-card-desc">Save your theme, background, shortcuts, presets, and effects to a file. Load the file on another device to copy them over. Account, chats, saves, and favorites stay out of the file.</p>
+                                <p class="set-card-desc">Save your theme, background, shortcuts, and presets to a file. Load the file on another device to copy them over. Account, chats, saves, and favorites stay out of the file.</p>
                             </div>
                             <div class="set-btn-row">
                                 <button type="button" class="preset-btn" onclick="exportSettingsBackup()">Export settings</button>
@@ -6614,9 +6409,6 @@
             </div>
         </div>
     </div>
-    <div id="fx-scanlines" aria-hidden="true"></div>
-    <div id="fx-glitch" aria-hidden="true"></div>
-    <canvas id="fx-sparks" aria-hidden="true"></canvas>
 
     <!-- COMMAND PALETTE -->
     <div class="palette-overlay" id="paletteOverlay" onclick="closePalette(event)">
@@ -6647,6 +6439,15 @@
         </div>
         <button type="button" class="ach-toast-action" id="achToastAction" hidden></button>
     </div>
+    <!-- NOTICE TOAST -->
+    <div class="notice-toast" id="noticeToast" role="status" aria-live="polite" onclick="hideNotice()">
+        <div class="notice-toast-icon" id="noticeToastIcon">ℹ️</div>
+        <div class="notice-toast-info">
+            <div class="notice-toast-name" id="noticeToastName"></div>
+            <div class="notice-toast-desc" id="noticeToastDesc"></div>
+        </div>
+        <button type="button" class="notice-toast-action" id="noticeToastAction" hidden></button>
+    </div>
     <script>
         const systemPages = [
             { id: 'home', name: 'Home', svg: '<svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>' },
@@ -6657,7 +6458,7 @@
                         { id: 'chat', name: 'Chat', svg: '<svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>' }
         ];
 
-        let shortcuts = Object.assign({ home: 'H', games: 'G', panic: 'P', console: 'K' }, JSON.parse(localStorage.getItem('borealis_shortcuts') || '{}'));
+        let shortcuts = Object.assign({ home: 'H', games: 'G', panic: 'P' }, JSON.parse(localStorage.getItem('borealis_shortcuts') || '{}'));
 
         let navOrder = JSON.parse(localStorage.getItem('borealis_nav_order')) || {
             top: ['home', 'games', 'proxy', 'chat'],
@@ -6836,10 +6637,10 @@
                 var nowMuted = chatMuteRemainingMs() > 0;
                 if (nowMuted && !wasMuted && !chatMuteNotified) {
                     chatMuteNotified = true;
-                    showAchievementToast({ icon: '🔇', name: 'You are muted', desc: chatMutedIndefinite ? 'You cannot send chat messages.' : 'You can chat again in ' + chatFormatDuration(chatMuteRemainingMs()) + '.' });
+                    showNotice({ icon: '🔇', name: 'You are muted', desc: chatMutedIndefinite ? 'You cannot send chat messages.' : 'You can chat again in ' + chatFormatDuration(chatMuteRemainingMs()) + '.' });
                 }
                 if (chatIsBanned && !wasBanned) {
-                    showAchievementToast({ icon: '⛔', name: 'Account banned', desc: chatBanReason ? ('Reason: ' + chatBanReason) : 'You cannot send messages.' });
+                    showNotice({ icon: '⛔', name: 'Account banned', desc: chatBanReason ? ('Reason: ' + chatBanReason) : 'You cannot send messages.' });
                 }
                 if (!nowMuted) chatMuteNotified = false;
             }).catch(function () {
@@ -7601,7 +7402,7 @@
                 return rows.length;
             } catch (e) {
                 if (chatActiveChannel !== channelAtRequest) return 0;
-                showAchievementToast({ icon: '⚠️', name: 'Could not load older messages', desc: (e && e.message) ? e.message : 'Check your connection and try again.' });
+                showNotice({ icon: '⚠️', name: 'Could not load older messages', desc: (e && e.message) ? e.message : 'Check your connection and try again.' });
                 return 0;
             } finally {
                 if (chatActiveChannel === channelAtRequest) {
@@ -7860,7 +7661,7 @@
                         chatDeletesRemaining = Math.max(0, Number(res.data.deletes_remaining));
                         chatApplyStaffUi();
                     }
-                    showAchievementToast({ icon: '🗑️', name: 'Message deleted', desc: 'The message was removed from chat.' });
+                    showNotice({ icon: '🗑️', name: 'Message deleted', desc: 'The message was removed from chat.' });
                 }
             });
         }
@@ -7992,10 +7793,10 @@
                 var res = await sb.rpc('mod_unmute_user', { p_user: userId });
                 if (res.error) throw res.error;
                 chatRoleMapSetMute(userId, false);
-                showAchievementToast({ icon: '🔊', name: 'Mute cancelled', desc: name + ' can chat again.' });
+                showNotice({ icon: '🔊', name: 'Mute cancelled', desc: name + ' can chat again.' });
                 ensureChatRoles(true).then(function () { if (currentPage === 'chat') fetchChatMessages(true); });
             } catch (err) {
-                showAchievementToast({ icon: '⚠️', name: 'Could not cancel mute', desc: (err && err.message) ? err.message : 'Request failed.' });
+                showNotice({ icon: '⚠️', name: 'Could not cancel mute', desc: (err && err.message) ? err.message : 'Request failed.' });
                 ensureChatStaff(true);
                 ensureChatRoles(true);
             }
@@ -8004,7 +7805,7 @@
         function chatMuteUser(msg, btn) {
             if (!msg || !msg.user_id || !chatCanModerate) return;
             if (!chatModMutesEnabled) {
-                showAchievementToast({ icon: '🔇', name: 'Mutes are off', desc: 'An admin turned off mutes in the admin panel.' });
+                showNotice({ icon: '🔇', name: 'Mutes are off', desc: 'An admin turned off mutes in the admin panel.' });
                 ensureChatStaff(true);
                 return;
             }
@@ -8106,7 +7907,7 @@
                     var data = res.data || {};
                     if (chatModalEl === overlay) chatModalClose();
                     chatRoleMapSetMute(msg.user_id, true, data.muted_until || null, getUserId());
-                    showAchievementToast({
+                    showNotice({
                         icon: '🔇',
                         name: 'Muted',
                         desc: name + ' is muted ' + chatFormatMuteDuration(minutes) + '.',
@@ -8147,7 +7948,7 @@
                     var res = await sb.rpc('mod_unmute_user', { p_user: msg.user_id });
                     if (res.error) throw res.error;
                     chatRoleMapSetMute(msg.user_id, false);
-                    showAchievementToast({ icon: '🔊', name: 'Unmuted', desc: name + ' can chat again.' });
+                    showNotice({ icon: '🔊', name: 'Unmuted', desc: name + ' can chat again.' });
                     ensureChatRoles(true).then(function () { if (currentPage === 'chat') fetchChatMessages(true); });
                 },
                 onError: function () {
@@ -8160,7 +7961,7 @@
             if (!msg) return;
             var acct = getCachedAccount();
             if (!acct || !acct.userId) {
-                showAchievementToast({ icon: '🔒', name: 'Login required', desc: 'Create an account to report messages.' });
+                showNotice({ icon: '🔒', name: 'Login required', desc: 'Create an account to report messages.' });
                 nav('account');
                 return;
             }
@@ -8194,7 +7995,7 @@
                     if (res.error) throw res.error;
                     var dup = !!(res.data && res.data.duplicate);
                     if (chatModalEl === overlay) chatModalClose();
-                    showAchievementToast({ icon: '🚩', name: dup ? 'Already reported' : 'Report sent', desc: 'Admins will review this message.' });
+                    showNotice({ icon: '🚩', name: dup ? 'Already reported' : 'Report sent', desc: 'Admins will review this message.' });
                     if (btn) { btn.disabled = true; btn.textContent = 'reported'; btn.title = 'Reported'; btn.setAttribute('aria-label', 'Reported'); }
                 } catch (err) {
                     submitBtn.disabled = false;
@@ -8213,7 +8014,7 @@
             if (!msg) return;
             var acct = getCachedAccount();
             if (!acct || !acct.userId) {
-                showAchievementToast({ icon: '🔒', name: 'Login required', desc: 'Create an account to chat.' });
+                showNotice({ icon: '🔒', name: 'Login required', desc: 'Create an account to chat.' });
                 nav('account');
                 return;
             }
@@ -8247,7 +8048,7 @@
                 target = container.querySelector(sel);
             }
             if (!target) {
-                showAchievementToast({ icon: '💬', name: 'Message not found', desc: 'The original message is not in the loaded history.' });
+                showNotice({ icon: '💬', name: 'Message not found', desc: 'The original message is not in the loaded history.' });
                 return;
             }
             try { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { target.scrollIntoView(); }
@@ -9730,21 +9531,21 @@
 
             var account = getCachedAccount();
             if (!account || !account.userId) {
-                showAchievementToast({ icon: '🔒', name: 'Login required', desc: 'Create an account to chat.' });
+                showNotice({ icon: '🔒', name: 'Login required', desc: 'Create an account to chat.' });
                 nav('account');
                 return;
             }
             if (!chatCanPostInChannel(chatActiveChannel)) {
-                showAchievementToast({ icon: '📣', name: 'Admins only', desc: 'Only admins can post in #' + chatChannelInfo(chatActiveChannel).name + '.' });
+                showNotice({ icon: '📣', name: 'Admins only', desc: 'Only admins can post in #' + chatChannelInfo(chatActiveChannel).name + '.' });
                 return;
             }
             if (chatIsBanned) {
-                showAchievementToast({ icon: '⛔', name: 'Account banned', desc: chatBanReason || 'You cannot send messages.' });
+                showNotice({ icon: '⛔', name: 'Account banned', desc: chatBanReason || 'You cannot send messages.' });
                 chatUpdateMuteUi();
                 return;
             }
             if (chatMuteRemainingMs() > 0) {
-                showAchievementToast({ icon: '🔇', name: 'You are muted', desc: chatMutedIndefinite ? 'You cannot send chat messages.' : 'You can chat again in ' + chatFormatDuration(chatMuteRemainingMs()) + '.' });
+                showNotice({ icon: '🔇', name: 'You are muted', desc: chatMutedIndefinite ? 'You cannot send chat messages.' : 'You can chat again in ' + chatFormatDuration(chatMuteRemainingMs()) + '.' });
                 chatUpdateMuteUi();
                 return;
             }
@@ -9783,21 +9584,21 @@
             } catch(e) {
                 var msg = e.message || '';
                 if (/banned/i.test(msg)) {
-                    showAchievementToast({ icon: '⛔', name: 'Account banned', desc: msg });
+                    showNotice({ icon: '⛔', name: 'Account banned', desc: msg });
                     ensureChatStaff(true);
                 } else if (/muted/i.test(msg)) {
-                    showAchievementToast({ icon: '🔇', name: 'You are muted', desc: msg });
+                    showNotice({ icon: '🔇', name: 'You are muted', desc: msg });
                     ensureChatStaff(true);
                 } else if (/only admins/i.test(msg)) {
-                    showAchievementToast({ icon: '📣', name: 'Admins only', desc: msg });
+                    showNotice({ icon: '📣', name: 'Admins only', desc: msg });
                     ensureChatStaff(true);
                 } else if (/turned off/i.test(msg)) {
-                    showAchievementToast({ icon: '⚠️', name: 'Could not send', desc: msg });
+                    showNotice({ icon: '⚠️', name: 'Could not send', desc: msg });
                     ensureChatStaff(true);
                 } else if (msg.includes('Rate limit') || msg.includes('spam')) {
-                    showAchievementToast({ icon: '⚠️', name: 'Slow down!', desc: 'Wait a moment before sending again.' });
+                    showNotice({ icon: '⚠️', name: 'Slow down!', desc: 'Wait a moment before sending again.' });
                 } else {
-                    showAchievementToast({ icon: '⚠️', name: 'Failed to send', desc: msg || 'Check your connection and try again.' });
+                    showNotice({ icon: '⚠️', name: 'Failed to send', desc: msg || 'Check your connection and try again.' });
                 }
                 console.error('Chat send:', e);
             } finally {
@@ -11204,7 +11005,7 @@
             'borealis_cloak_presets', 'borealis-favs',
             'borealis_history', 'borealis_nav_order', 'borealis_typewriter_words',
             'borealis_shortcuts', 'borealis-wisp', 'borealis-wisp-servers', 'borealis-wisp-auto',
-            'borealis_home_widgets', 'borealis_hacks', 'borealis_hack_css', 'borealis-ambient-theme',
+            'borealis_home_widgets', 'borealis_ui', 'borealis-ambient-theme',
             'borealis_settings_tab'
         ];
 
@@ -11487,15 +11288,15 @@
         }
 
         function renderShortcuts() {
-            Object.assign(shortcuts, { home: shortcuts.home || 'H', games: shortcuts.games || 'G', panic: shortcuts.panic || 'P', console: shortcuts.console || 'K' });
-            ['home', 'games', 'panic', 'console'].forEach(name => {
+            Object.assign(shortcuts, { home: shortcuts.home || 'H', games: shortcuts.games || 'G', panic: shortcuts.panic || 'P' });
+            ['home', 'games', 'panic'].forEach(name => {
                 const input = document.getElementById('sc-' + name);
                 if (input) input.value = shortcuts[name] || '';
             });
         }
 
         function resetShortcuts() {
-            shortcuts = { home: 'H', games: 'G', panic: 'P', console: 'K' };
+            shortcuts = { home: 'H', games: 'G', panic: 'P' };
             localStorage.setItem('borealis_shortcuts', JSON.stringify(shortcuts));
             renderShortcuts();
         }
@@ -11506,7 +11307,6 @@
             if (key === shortcuts.home) nav('home');
             else if (key === shortcuts.games) nav('games');
             else if (key === shortcuts.panic) triggerPanic();
-            else if (key === shortcuts.console) { e.preventDefault(); openHackConsole(); }
         });
 
         function triggerPanic() {
@@ -11922,17 +11722,11 @@
         }
 
         // ================================================================
-        // SETTINGS // CONTROL CENTER + HACK LAYER
+        // SETTINGS // CONTROL CENTER
         // ================================================================
         var SETTINGS_TAB_KEY = 'borealis_settings_tab';
-        var HACKS_KEY = 'borealis_hacks';
-        var HACK_CSS_KEY = 'borealis_hack_css';
-        var HACK_CSS_NODE_ID = 'hack-custom-css';
-        var HACK_DEFAULTS = {
-            hackMode: false, rgb: false, scanlines: false, scanlinesIntensity: 35,
-            glitch: false, sparks: false, keySounds: false, cursor: 'default',
-            radius: 11, reduceMotion: false
-        };
+        var UI_PREFS_KEY = 'borealis_ui';
+        var UI_DEFAULTS = { radius: 11, reduceMotion: false };
         var THEME_PRESETS = {
             obsidian: { name: 'Obsidian', accent: '#f4f4f4', bg: '#000000', font: 'Arial, Helvetica, Liberation Sans, DejaVu Sans, sans-serif' },
             terminal: { name: 'Terminal', accent: '#39ff14', bg: '#000000', font: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' },
@@ -11944,142 +11738,34 @@
             matrix: { name: 'Matrix', accent: '#00ff9c', bg: '#000000', font: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace' }
         };
         var ACCENT_SWATCHES = ['#f4f4f4', '#39ff14', '#00ff9c', '#66e0ff', '#4f7cff', '#a78bfa', '#ff4fd8', '#ff3b3b', '#ffb000', '#ffd166'];
-        var _hacks = null;
-        var _hackModeApplied = false;
-        var _rgbTimer = null;
-        var _rgbHue = 0;
-        var _keySoundCtx = null;
-        var _hackConsoleHistory = [];
-        var _hackConsoleHistoryIdx = -1;
-        var _consoleBooted = false;
-        var _sparks = [];
-        var _sparksRaf = null;
+        var _uiPrefs = null;
 
-        function getHacks() {
-            if (_hacks) return _hacks;
-            var stored = {};
-            try { stored = JSON.parse(localStorage.getItem(HACKS_KEY) || '{}') || {}; } catch (e) {}
-            _hacks = Object.assign({}, HACK_DEFAULTS, stored);
-            if (['default', 'crosshair', 'neon'].indexOf(_hacks.cursor) === -1) _hacks.cursor = 'default';
-            return _hacks;
+        function getUiPrefs() {
+            if (_uiPrefs) return _uiPrefs;
+            var stored = null;
+            var migrated = false;
+            try { stored = JSON.parse(localStorage.getItem(UI_PREFS_KEY) || 'null'); } catch (e) {}
+            if (!stored || typeof stored !== 'object') {
+                // Carry over corner radius and reduce motion from the old hack settings.
+                var legacy = {};
+                try { legacy = JSON.parse(localStorage.getItem('borealis_hacks') || '{}') || {}; } catch (e) {}
+                stored = {};
+                if (legacy.radius !== undefined) stored.radius = legacy.radius;
+                if (legacy.reduceMotion !== undefined) stored.reduceMotion = legacy.reduceMotion;
+                migrated = true;
+            }
+            _uiPrefs = Object.assign({}, UI_DEFAULTS, stored);
+            if (migrated) {
+                try { localStorage.setItem(UI_PREFS_KEY, JSON.stringify(_uiPrefs)); } catch (e) {}
+            }
+            return _uiPrefs;
         }
 
-        function saveHacks(patch) {
-            var next = Object.assign({}, getHacks(), patch || {});
-            _hacks = next;
-            localStorage.setItem(HACKS_KEY, JSON.stringify(next));
+        function saveUiPrefs(patch) {
+            var next = Object.assign({}, getUiPrefs(), patch || {});
+            _uiPrefs = next;
+            try { localStorage.setItem(UI_PREFS_KEY, JSON.stringify(next)); } catch (e) {}
             debouncedSyncSettings();
-        }
-
-        function hexToHue(hex) {
-            var h = String(hex || '').replace('#', '');
-            if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
-            if (!/^[0-9a-f]{6}$/i.test(h)) return 0;
-            var r = parseInt(h.slice(0, 2), 16) / 255;
-            var g = parseInt(h.slice(2, 4), 16) / 255;
-            var b = parseInt(h.slice(4, 6), 16) / 255;
-            var mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
-            if (d === 0) return 0;
-            var hue;
-            if (mx === r) hue = ((g - b) / d) % 6;
-            else if (mx === g) hue = (b - r) / d + 2;
-            else hue = (r - g) / d + 4;
-            hue *= 60;
-            return (hue + 360) % 360;
-        }
-
-        function startRgbCycle() {
-            if (_rgbTimer) return;
-            var root = document.documentElement;
-            var colorEl = document.getElementById('theme-color');
-            _rgbHue = hexToHue(colorEl ? colorEl.value : '#f4f4f4');
-            _rgbTimer = setInterval(function() {
-                _rgbHue = (_rgbHue + 1.5) % 360;
-                root.style.setProperty('--accent', 'hsl(' + _rgbHue.toFixed(1) + ', 100%, 60%)');
-                root.style.setProperty('--accent-glow', 'hsla(' + _rgbHue.toFixed(1) + ', 100%, 60%, 0.07)');
-                root.style.setProperty('--accent-glow-strong', 'hsla(' + _rgbHue.toFixed(1) + ', 100%, 60%, 0.18)');
-            }, 60);
-        }
-
-        function stopRgbCycle() {
-            if (_rgbTimer) { clearInterval(_rgbTimer); _rgbTimer = null; }
-            if (typeof applyTheme === 'function') applyTheme();
-        }
-
-        function _hackKeySound(e) {
-            if (!getHacks().keySounds) return;
-            if (e.metaKey || e.ctrlKey || e.altKey) return;
-            if (e.key.length !== 1 && e.key !== 'Backspace' && e.key !== 'Enter') return;
-            try {
-                if (!_keySoundCtx) _keySoundCtx = new (window.AudioContext || window.webkitAudioContext)();
-                var ctx = _keySoundCtx;
-                if (ctx.state === 'suspended') ctx.resume();
-                var osc = ctx.createOscillator();
-                var gain = ctx.createGain();
-                osc.type = 'square';
-                osc.frequency.value = 520 + Math.random() * 380;
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                var t = ctx.currentTime;
-                gain.gain.setValueAtTime(0.018, t);
-                gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.035);
-                osc.start(t);
-                osc.stop(t + 0.04);
-            } catch (err) {}
-        }
-
-        function _sparkResize() {
-            var c = document.getElementById('fx-sparks');
-            if (!c) return;
-            c.width = window.innerWidth;
-            c.height = window.innerHeight;
-        }
-
-        function _spawnSparks(x, y) {
-            if (!getHacks().sparks) return;
-            var accent = '#f4f4f4';
-            try { accent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || accent; } catch (e) {}
-            for (var i = 0; i < 16; i++) {
-                var a = Math.random() * Math.PI * 2;
-                var sp = 1.2 + Math.random() * 4.2;
-                _sparks.push({
-                    x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 0.6,
-                    life: 1, decay: 0.018 + Math.random() * 0.03, size: 1.2 + Math.random() * 2.2,
-                    color: i % 4 === 0 ? '#ffffff' : accent
-                });
-            }
-            if (!_sparksRaf) _sparksRaf = requestAnimationFrame(_drawSparks);
-        }
-
-        function _drawSparks() {
-            var c = document.getElementById('fx-sparks');
-            if (!c) { _sparksRaf = null; return; }
-            var ctx = c.getContext('2d');
-            if (!ctx) { _sparksRaf = null; return; }
-            ctx.clearRect(0, 0, c.width, c.height);
-            for (var i = _sparks.length - 1; i >= 0; i--) {
-                var p = _sparks[i];
-                p.x += p.vx; p.y += p.vy; p.vy += 0.08; p.vx *= 0.985; p.vy *= 0.985;
-                p.life -= p.decay;
-                if (p.life <= 0) { _sparks.splice(i, 1); continue; }
-                ctx.globalAlpha = Math.max(0, p.life);
-                ctx.fillStyle = p.color;
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-                ctx.fill();
-            }
-            ctx.globalAlpha = 1;
-            if (_sparks.length) _sparksRaf = requestAnimationFrame(_drawSparks);
-            else { ctx.clearRect(0, 0, c.width, c.height); _sparksRaf = null; }
-        }
-
-        function glitchPulse() {
-            var g = document.getElementById('fx-glitch');
-            if (!g) return;
-            g.classList.remove('fx-pulse');
-            void g.offsetWidth;
-            g.classList.add('fx-pulse');
-            setTimeout(function() { g.classList.remove('fx-pulse'); }, 1400);
         }
 
         function syncPresetHighlight() {
@@ -12122,101 +11808,42 @@
             if (bgPicker) bgPicker.value = p.bg;
             if (bgText) bgText.value = p.bg;
             applyBackground('color', p.bg);
-            hackConsoleLog('preset -> ' + p.name.toLowerCase(), 'hc-ok');
         }
 
-        function applyHackSettings(opts) {
-            opts = opts || {};
-            var h = getHacks();
-            var body = document.body;
+        function applyUiPrefs() {
+            var u = getUiPrefs();
             var root = document.documentElement;
-            var wantHack = !!h.hackMode;
-            body.classList.toggle('hack-mode', wantHack);
-
-            if (!_hackModeApplied && wantHack) {
-                setAmbientTheme('matrix', false);
-            } else if (_hackModeApplied && !wantHack) {
-                setAmbientTheme(localStorage.getItem('borealis-ambient-theme') || 'none', false);
-            }
-            _hackModeApplied = wantHack;
-
-            body.classList.toggle('fx-scanlines', !!h.scanlines);
-            body.classList.toggle('fx-glitch', !!h.glitch);
-            body.classList.toggle('fx-sparks', !!h.sparks);
-            root.classList.toggle('reduce-motion', !!h.reduceMotion);
-            body.setAttribute('data-cursor', h.cursor || 'default');
-            root.style.setProperty('--scanline-opacity', (Number(h.scanlinesIntensity) || 35) / 100);
-
-            var r = Number(h.radius);
-            if (!isFinite(r)) r = 11;
+            root.classList.toggle('reduce-motion', !!u.reduceMotion);
+            var r = Number(u.radius);
+            if (!isFinite(r)) r = UI_DEFAULTS.radius;
             r = Math.max(0, Math.min(24, Math.round(r)));
-            if (!wantHack) {
-                root.style.setProperty('--radius-sm', Math.max(0, r - 2) + 'px');
-                root.style.setProperty('--radius', r + 'px');
-                root.style.setProperty('--radius-lg', (r + 3) + 'px');
-            } else {
-                root.style.removeProperty('--radius-sm');
-                root.style.removeProperty('--radius');
-                root.style.removeProperty('--radius-lg');
-            }
-            if (h.rgb) startRgbCycle(); else stopRgbCycle();
-
-            var pill = document.getElementById('setHackPill');
-            if (pill) pill.classList.toggle('active', wantHack);
-            document.querySelectorAll('[data-set-toggle]').forEach(function(el) {
-                var k = el.getAttribute('data-set-toggle');
-                var on = !!h[k];
+            root.style.setProperty('--radius-sm', Math.max(0, r - 2) + 'px');
+            root.style.setProperty('--radius', r + 'px');
+            root.style.setProperty('--radius-lg', (r + 3) + 'px');
+            document.querySelectorAll('[data-ui-toggle]').forEach(function(el) {
+                var on = !!u[el.getAttribute('data-ui-toggle')];
                 el.classList.toggle('active', on);
                 el.setAttribute('aria-checked', on ? 'true' : 'false');
             });
-
-            if (opts.syncInputs !== false) {
-                var radiusEl = document.getElementById('set-radius');
-                if (radiusEl) radiusEl.value = r;
-                var radiusVal = document.getElementById('set-radius-val');
-                if (radiusVal) radiusVal.textContent = r + 'px';
-                var scanEl = document.getElementById('set-scanline-range');
-                if (scanEl) scanEl.value = h.scanlinesIntensity;
-                var scanVal = document.getElementById('set-scanline-val');
-                if (scanVal) scanVal.textContent = h.scanlinesIntensity + '%';
-                var cursorEl = document.getElementById('set-cursor-select');
-                if (cursorEl) cursorEl.value = h.cursor || 'default';
-            }
+            var radiusEl = document.getElementById('set-radius');
+            if (radiusEl) radiusEl.value = r;
+            var radiusVal = document.getElementById('set-radius-val');
+            if (radiusVal) radiusVal.textContent = r + 'px';
         }
 
-        function setToggle(key) {
-            var aliases = { rainbow: 'rgb', scanline: 'scanlines', sound: 'keySounds', keysounds: 'keySounds', keysound: 'keySounds', motion: 'reduceMotion', reducemotion: 'reduceMotion', hack: 'hackMode', hackmode: 'hackMode' };
-            if (aliases[key]) key = aliases[key];
-            if (!(key in HACK_DEFAULTS) || typeof HACK_DEFAULTS[key] !== 'boolean') return;
+        function setUiToggle(key) {
+            if (typeof UI_DEFAULTS[key] !== 'boolean') return;
             var patch = {};
-            patch[key] = !getHacks()[key];
-            saveHacks(patch);
-            applyHackSettings();
-            if (key === 'hackMode') hackConsoleLog(patch[key] ? 'hack mode engaged.' : 'hack mode off.', 'hc-ok');
+            patch[key] = !getUiPrefs()[key];
+            saveUiPrefs(patch);
+            applyUiPrefs();
         }
 
-        function setHackRange(key, value) {
+        function setUiRange(key, value) {
             var num = Number(value);
-            if (!isFinite(num)) return;
-            var patch = {};
-            if (key === 'radius') patch.radius = Math.max(0, Math.min(24, Math.round(num)));
-            else if (key === 'scanlinesIntensity') patch.scanlinesIntensity = Math.max(0, Math.min(100, Math.round(num)));
-            else return;
-            saveHacks(patch);
-            applyHackSettings();
-        }
-
-        function setHackCursor(value) {
-            if (['default', 'crosshair', 'neon'].indexOf(value) === -1) return;
-            saveHacks({ cursor: value });
-            applyHackSettings();
-        }
-
-        function resetHacks() {
-            _hacks = Object.assign({}, HACK_DEFAULTS);
-            try { localStorage.setItem(HACKS_KEY, JSON.stringify(_hacks)); } catch (e) {}
-            applyHackSettings();
-            debouncedSyncSettings();
+            if (!isFinite(num) || key !== 'radius') return;
+            saveUiPrefs({ radius: Math.max(0, Math.min(24, Math.round(num))) });
+            applyUiPrefs();
         }
 
         function switchSettingsTab(tab) {
@@ -12239,245 +11866,9 @@
             if (tab === 'network' && typeof renderWispDash === 'function') renderWispDash();
         }
 
-        function openHackConsole() {
-            nav('settings');
-            switchSettingsTab('hacks');
-            setTimeout(function() {
-                var input = document.getElementById('hackConsoleInput');
-                if (!input) return;
-                var card = input.closest ? input.closest('.set-card') : null;
-                if (card && card.scrollIntoView) card.scrollIntoView({ block: 'center', behavior: 'smooth' });
-                try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
-            }, 90);
-        }
-
-        function hackConsoleLog(text, cls) {
-            var out = document.getElementById('hackConsoleOut');
-            if (!out) return;
-            var line = document.createElement('div');
-            if (cls) line.className = cls;
-            line.textContent = text;
-            out.appendChild(line);
-            out.scrollTop = out.scrollHeight;
-        }
-
-        function bootHackConsole() {
-            if (_consoleBooted) return;
-            _consoleBooted = true;
-            hackConsoleLog('type "help" for commands.', 'hc-sys');
-        }
-
-        function hackConsoleKey(e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                var input = e.target;
-                var raw = input.value;
-                input.value = '';
-                if (raw.trim()) {
-                    _hackConsoleHistory.unshift(raw.trim());
-                    if (_hackConsoleHistory.length > 60) _hackConsoleHistory.pop();
-                }
-                _hackConsoleHistoryIdx = -1;
-                hackConsoleLog('❯ ' + raw, 'hc-sys');
-                runHackCommand(raw);
-            } else if (e.key === 'ArrowUp') {
-                e.preventDefault();
-                if (_hackConsoleHistoryIdx < _hackConsoleHistory.length - 1) _hackConsoleHistoryIdx++;
-                e.target.value = _hackConsoleHistory[_hackConsoleHistoryIdx] || '';
-            } else if (e.key === 'ArrowDown') {
-                e.preventDefault();
-                if (_hackConsoleHistoryIdx > 0) _hackConsoleHistoryIdx--;
-                else _hackConsoleHistoryIdx = -1;
-                e.target.value = _hackConsoleHistoryIdx >= 0 ? (_hackConsoleHistory[_hackConsoleHistoryIdx] || '') : '';
-            }
-        }
-
-        function hackChip(cmd) {
-            hackConsoleLog('❯ ' + cmd, 'hc-sys');
-            runHackCommand(cmd);
-        }
-
-        function runHackCommand(raw) {
-            var line = String(raw || '').trim();
-            if (!line) return '';
-            var parts = line.split(/\s+/);
-            var cmd = parts.shift().toLowerCase();
-            var rest = line.slice(cmd.length).trim();
-            var arg = parts[0] ? parts[0].toLowerCase() : '';
-            var say = function(t, c) { hackConsoleLog(t, c || ''); return t; };
-            var out;
-            var key;
-            var hex;
-            var bghex;
-            var ce;
-            var ta;
-            switch (cmd) {
-                case 'help': case '?': case 'man':
-                    [
-                        'help                  show this list',
-                        'hack on|off           terminal skin (green + mono + matrix)',
-                        'rainbow on|off        cycle the accent through the color wheel',
-                        'glitch                fire a screen glitch burst',
-                        'matrix|stars|aurora|grid|none [on|off]   ambient background',
-                        'toggle <name>         rgb, scanlines, glitch, sparks, keysounds, reducemotion, hackmode',
-                        'theme <#hex>          set accent color',
-                        'bg <#hex>             set background color',
-                        'cloak <title...>      set the tab title',
-                        'goto <page>           home, games, proxy, chat, account, settings',
-                        'clock <format>        24h-s, 24h, 12h-s, 12h, off',
-                        'css <rules>           append custom CSS (or use the box above)',
-                        'banner / whoami / date',
-                        'reset                 turn off every hack effect',
-                        'clear                 clear this console'
-                    ].forEach(function(l) { hackConsoleLog('  ' + l, 'hc-sys'); });
-                    break;
-                case 'clear': case 'cls':
-                    out = document.getElementById('hackConsoleOut');
-                    if (out) out.innerHTML = '';
-                    break;
-                case 'banner':
-                    hackConsoleLog([
-                        '  ██████╗  ██████╗ ██████╗ ███████╗ █████╗ ██╗     ██╗███████╗',
-                        '  ██╔══██╗██╔═══██╗██╔══██╗██╔════╝██╔══██╗██║     ██║██╔════╝',
-                        '  ██████╔╝██║   ██║██████╔╝█████╗  ███████║██║     ██║███████╗',
-                        '  ██╔══██╗██║   ██║██╔══██╗██╔══╝  ██╔══██║██║     ██║╚════██║',
-                        '  ██████╔╝╚██████╔╝██║  ██║███████╗██║  ██║███████╗██║███████║',
-                        '  ╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚══════╝╚═╝╚══════╝'
-                    ].join('\n'), 'hc-ok');
-                    break;
-                case 'hack': case 'hackmode':
-                    if (arg === 'on' || arg === 'off') {
-                        if (!!getHacks().hackMode !== (arg === 'on')) setToggle('hackMode');
-                        say('hack mode ' + arg + '.', 'hc-ok');
-                    } else if (arg === 'toggle' || !arg) {
-                        setToggle('hackMode');
-                        say('hack mode ' + (getHacks().hackMode ? 'on' : 'off') + '.', 'hc-ok');
-                    } else say('usage: hack on|off', 'hc-err');
-                    break;
-                case 'rainbow': case 'rgb':
-                    if (arg === 'on' || arg === 'off') {
-                        if (!!getHacks().rgb !== (arg === 'on')) setToggle('rgb');
-                        say('rainbow ' + arg + '.', 'hc-ok');
-                    } else {
-                        setToggle('rgb');
-                        say('rainbow ' + (getHacks().rgb ? 'on' : 'off') + '.', 'hc-ok');
-                    }
-                    break;
-                case 'toggle': {
-                    var map = { rainbow: 'rgb', rgb: 'rgb', scanlines: 'scanlines', scanline: 'scanlines', glitch: 'glitch', sparks: 'sparks', sounds: 'keySounds', keysounds: 'keySounds', keysound: 'keySounds', motion: 'reduceMotion', reducemotion: 'reduceMotion', hack: 'hackMode', hackmode: 'hackMode' };
-                    key = map[arg];
-                    if (!key) { say('unknown toggle: ' + (arg || '(none)') + '. try: rgb, scanlines, glitch, sparks, keysounds, reducemotion, hackmode', 'hc-err'); break; }
-                    setToggle(key);
-                    say(key + ' -> ' + (getHacks()[key] ? 'on' : 'off'), 'hc-ok');
-                    break;
-                }
-                case 'glitch':
-                    glitchPulse();
-                    say('glitch burst.', 'hc-ok');
-                    break;
-                case 'matrix': case 'stars': case 'aurora': case 'grid': case 'none': {
-                    var on = arg !== 'off';
-                    if (cmd === 'none') on = false;
-                    var nextAmbient = on ? cmd : 'none';
-                    setAmbientTheme(nextAmbient);
-                    say('ambient -> ' + nextAmbient, 'hc-ok');
-                    break;
-                }
-                case 'theme': case 'accent':
-                    hex = arg.charAt(0) === '#' ? arg : '#' + arg;
-                    if (!/^#[0-9a-f]{6}$/i.test(hex)) { say('usage: theme #39ff14', 'hc-err'); break; }
-                    setAccent(hex);
-                    say('accent -> ' + hex, 'hc-ok');
-                    break;
-                case 'bg':
-                    bghex = arg.charAt(0) === '#' ? arg : '#' + arg;
-                    if (!/^#[0-9a-f]{6}$/i.test(bghex)) { say('usage: bg #0d0221', 'hc-err'); break; }
-                    var bgp = document.getElementById('bg-picker');
-                    if (bgp) bgp.value = bghex;
-                    applyBackground('color', bghex);
-                    say('background -> ' + bghex, 'hc-ok');
-                    break;
-                case 'cloak':
-                    if (!rest) { say('usage: cloak New Tab Title', 'hc-err'); break; }
-                    var ct = document.getElementById('cloak-title');
-                    if (ct) { ct.value = rest; applyCloak(); }
-                    say('tab title -> ' + rest, 'hc-ok');
-                    break;
-                case 'goto': case 'go': {
-                    var pages = ['home', 'games', 'proxy', 'chat', 'account', 'settings'];
-                    if (pages.indexOf(arg) === -1) { say('usage: goto <' + pages.join('|') + '>', 'hc-err'); break; }
-                    nav(arg);
-                    say('navigated -> ' + arg, 'hc-ok');
-                    break;
-                }
-                case 'clock': {
-                    var formats = ['24h-s', '24h', '12h-s', '12h', 'off'];
-                    if (formats.indexOf(arg) === -1) { say('usage: clock <24h-s|24h|12h-s|12h|off>', 'hc-err'); break; }
-                    ce = document.getElementById('clock-format-select');
-                    if (ce) { ce.value = arg; saveConfig(); updateClock(); }
-                    say('clock -> ' + arg, 'hc-ok');
-                    break;
-                }
-                case 'css':
-                    if (!rest) { say('usage: css <rules>  (or use the Custom CSS box)', 'hc-err'); break; }
-                    ta = document.getElementById('hackCssInput');
-                    if (ta) ta.value = (ta.value ? ta.value + '\n' : '') + rest;
-                    applyCustomCssFromInput();
-                    say('css applied.', 'hc-ok');
-                    break;
-                case 'whoami': {
-                    var account = getCachedAccount();
-                    var who = account ? (account.displayName || account.display_name || account.pseudo || account.name || '') : '';
-                    say((who || 'guest') + '@borealis', 'hc-ok');
-                    break;
-                }
-                case 'date': case 'time':
-                    say(new Date().toString());
-                    break;
-                case 'reset':
-                    resetHacks();
-                    say('all hack effects off. theme restored.', 'hc-ok');
-                    break;
-                case 'sudo':
-                    say('not available.', 'hc-err');
-                    break;
-                case 'exit': case 'quit':
-                    say('close the tab to exit.', 'hc-sys');
-                    break;
-                default:
-                    say('unknown command: ' + cmd + '  (type "help")', 'hc-err');
-            }
-            return '';
-        }
-
-        function applyCustomCss(css) {
-            var styleEl = document.getElementById(HACK_CSS_NODE_ID);
-            if (!styleEl) {
-                styleEl = document.createElement('style');
-                styleEl.id = HACK_CSS_NODE_ID;
-                document.head.appendChild(styleEl);
-            }
-            styleEl.textContent = css || '';
-        }
-
-        function applyCustomCssFromInput() {
-            var ta = document.getElementById('hackCssInput');
-            var css = ta ? ta.value : '';
-            try { localStorage.setItem(HACK_CSS_KEY, css); } catch (e) {}
-            applyCustomCss(css);
-            debouncedSyncSettings();
-        }
-
-        function clearCustomCss() {
-            var ta = document.getElementById('hackCssInput');
-            if (ta) ta.value = '';
-            try { localStorage.removeItem(HACK_CSS_KEY); } catch (e) {}
-            applyCustomCss('');
-        }
-
         var SETTINGS_BACKUP_KEYS = [
             'borealis_theme', 'borealis_bg', 'borealis_config', 'borealis_cloak', 'borealis_cloak_presets',
-            'borealis_shortcuts', 'borealis_hacks', 'borealis_hack_css', 'borealis-ambient-theme',
+            'borealis_shortcuts', 'borealis_ui', 'borealis-ambient-theme',
             'borealis_nav_order', 'borealis-nav', 'borealis_home_widgets', 'borealis_typewriter_words',
             'borealis-wisp', 'borealis-wisp-servers', 'borealis-wisp-auto',
             'borealis-adblock', 'borealis_virtual_gamepad', 'borealis_game_speed', 'borealis_game_volume'
@@ -12594,7 +11985,7 @@
 
         function resetAllSettings() {
             if (!confirm('Reset all Borealis settings on this device? Account, chats and favorites stay.')) return;
-            var keys = ['borealis_theme', 'borealis_bg', 'borealis_cloak', 'borealis_cloak_presets', 'borealis_shortcuts', 'borealis_config', 'borealis-nav', 'borealis-ambient-theme', 'borealis-wisp', 'borealis-wisp-servers', 'borealis-wisp-latency', 'borealis-wisp-auto', 'borealis_hacks', 'borealis_hack_css', 'borealis_settings_tab'];
+            var keys = ['borealis_theme', 'borealis_bg', 'borealis_cloak', 'borealis_cloak_presets', 'borealis_shortcuts', 'borealis_config', 'borealis-nav', 'borealis-ambient-theme', 'borealis-wisp', 'borealis-wisp-servers', 'borealis-wisp-latency', 'borealis-wisp-auto', 'borealis_ui', 'borealis_settings_tab'];
             keys.forEach(function(k) { try { localStorage.removeItem(k); } catch (e) {} });
             location.reload();
         }
@@ -12633,48 +12024,22 @@
             var savedTab = 'appearance';
             try { savedTab = localStorage.getItem(SETTINGS_TAB_KEY) || 'appearance'; } catch (e) {}
             switchSettingsTab(savedTab);
-            var css = '';
-            try { css = localStorage.getItem(HACK_CSS_KEY) || ''; } catch (e) {}
-            var ta = document.getElementById('hackCssInput');
-            if (ta) ta.value = css;
-            applyCustomCss(css);
 
-            document.addEventListener('keydown', _hackKeySound, true);
-            document.addEventListener('pointerdown', function(e) {
-                if (getHacks().sparks) _spawnSparks(e.clientX, e.clientY);
-            }, true);
-            window.addEventListener('resize', _sparkResize);
-            _sparkResize();
-
-            document.querySelectorAll('[data-set-toggle]').forEach(function(el) {
+            document.querySelectorAll('[data-ui-toggle]').forEach(function(el) {
                 el.addEventListener('keydown', function(e) {
                     if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        setToggle(el.getAttribute('data-set-toggle'));
+                        setUiToggle(el.getAttribute('data-ui-toggle'));
                     }
                 });
             });
 
-            applyHackSettings();
+            applyUiPrefs();
             syncPresetHighlight();
-            bootHackConsole();
-
-            window.borealis = {
-                version: '2.0',
-                runCommand: runHackCommand,
-                toggle: setToggle,
-                setAccent: setAccent,
-                setPreset: applyThemePreset,
-                setAmbient: function(t) { setAmbientTheme(t); },
-                openConsole: openHackConsole,
-                setCss: function(cssText) {
-                    var el = document.getElementById('hackCssInput');
-                    if (el) el.value = cssText || '';
-                    applyCustomCssFromInput();
-                },
-                reset: resetAllSettings,
-                get hacks() { return Object.assign({}, getHacks()); }
-            };
+            try {
+                localStorage.removeItem('borealis_hacks');
+                localStorage.removeItem('borealis_hack_css');
+            } catch (e) {}
         }
 
         // --- GAMES ---
@@ -16794,6 +16159,49 @@
             achToastTimer = setTimeout(function() {
                 toast.classList.remove('show');
                 if (actionBtn) { actionBtn.hidden = true; actionBtn.onclick = null; }
+            }, def.actionLabel ? 6500 : 4000);
+        }
+
+        var noticeToastTimer = null;
+
+        function hideNotice() {
+            var toast = document.getElementById('noticeToast');
+            if (toast) toast.classList.remove('show', 'below-ach');
+            var actionBtn = document.getElementById('noticeToastAction');
+            if (actionBtn) { actionBtn.hidden = true; actionBtn.onclick = null; }
+            if (noticeToastTimer) { clearTimeout(noticeToastTimer); noticeToastTimer = null; }
+        }
+
+        function showNotice(def) {
+            def = def || {};
+            var toast = document.getElementById('noticeToast');
+            if (!toast) return;
+            document.getElementById('noticeToastIcon').textContent = def.icon || 'ℹ️';
+            document.getElementById('noticeToastName').textContent = def.name || '';
+            document.getElementById('noticeToastDesc').textContent = def.desc || '';
+            document.getElementById('noticeToastDesc').style.display = def.desc ? '' : 'none';
+            var ach = document.getElementById('achToast');
+            toast.classList.toggle('below-ach', !!(ach && ach.classList.contains('show')));
+            var actionBtn = document.getElementById('noticeToastAction');
+            if (actionBtn) {
+                actionBtn.onclick = null;
+                if (def.actionLabel && typeof def.onAction === 'function') {
+                    actionBtn.textContent = def.actionLabel;
+                    actionBtn.hidden = false;
+                    actionBtn.onclick = function (e) {
+                        e.stopPropagation();
+                        hideNotice();
+                        try { def.onAction(); } catch (err) {}
+                    };
+                } else {
+                    actionBtn.hidden = true;
+                    actionBtn.textContent = '';
+                }
+            }
+            toast.classList.add('show');
+            if (noticeToastTimer) clearTimeout(noticeToastTimer);
+            noticeToastTimer = setTimeout(function() {
+                hideNotice();
             }, def.actionLabel ? 6500 : 4000);
         }
 
