@@ -88,6 +88,49 @@
         return Math.round(s / (86400 * 365)) + ' y ago';
     }
 
+    function fmtNum(v) {
+        if (v === null || typeof v === 'undefined' || v === '') return '—';
+        var n = Number(v);
+        if (!isFinite(n)) return String(v);
+        return n.toLocaleString();
+    }
+
+    function formatBytes(v) {
+        var n = Number(v);
+        if (!isFinite(n) || n <= 0) return '0 B';
+        var units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        var i = Math.min(units.length - 1, Math.floor(Math.log(n) / Math.log(1024)));
+        var num = n / Math.pow(1024, i);
+        return (i === 0 || num >= 100 ? Math.round(num) : num.toFixed(1)) + ' ' + units[i];
+    }
+
+    function staffName(id) {
+        if (!id) return 'System';
+        var actor = state.usersById.get(id);
+        if (actor) return actor.pseudo ? '@' + actor.pseudo : (actor.display_name || actor.email || 'Staff');
+        return 'Staff';
+    }
+
+    function setReportsBadge(count) {
+        var el = $('navReportsBadge');
+        if (!el) return;
+        var n = (count === null || typeof count === 'undefined' || count === '') ? NaN : Number(count);
+        if (!isFinite(n) || n <= 0) {
+            el.hidden = true;
+            el.textContent = '';
+            return;
+        }
+        el.textContent = n > 99 ? '99+' : String(n);
+        el.hidden = false;
+    }
+
+    async function refreshReportsBadge() {
+        try {
+            var res = await sb.from('chat_reports').select('id', { count: 'exact', head: true }).eq('status', 'open');
+            if (!res.error) setReportsBadge(typeof res.count === 'number' ? res.count : null);
+        } catch (e) { /* the badge is optional */ }
+    }
+
     function mutedTagTitle(u) {
         var parts = [u.muted_until ? 'Until ' + fmtDate(u.muted_until) : 'Permanent'];
         if (u.muted_reason) parts.push('Reason: ' + u.muted_reason);
@@ -243,6 +286,7 @@
     function showForbidden() {
         state.admin = null;
         state.viewToken++;
+        setReportsBadge(null);
         closeModal();
         $('appView').hidden = true;
         var boot = $('bootView');
@@ -348,80 +392,200 @@
         var bannedTotal = Number(data.banned_total) || 0;
         var pillClass = (mutesOn && bansOn) ? 'ok' : ((mutesOn || bansOn) ? 'warn' : 'danger');
         var pillText = (mutesOn && bansOn) ? 'All on' : ((mutesOn || bansOn) ? 'Partly on' : 'All off');
-        return '<section class="card mod-card">'
+        return '<section class="card mod-card" id="modControlsCard">'
             + '<div class="card-head"><h2>Moderation controls</h2><span class="pill ' + pillClass + '">' + pillText + '</span></div>'
-            + '<p class="card-sub">Turn chat mutes and account bans on or off. Turning a switch off cancels every active item of that type.</p>'
             + '<div class="mod-switch-row"><div class="mod-switch-text"><div class="list-title">Chat mutes</div>'
-            + '<div class="small dim">Moderators can mute for 1–30 minutes. Admins can mute for up to 1 year or permanently. Muted people cannot send chat messages.</div></div>'
+            + '<div class="small dim">Muted people cannot send chat messages.</div></div>'
             + '<button type="button" class="switch' + (mutesOn ? ' on' : '') + '" id="modMutesSwitch" role="switch" aria-checked="' + (mutesOn ? 'true' : 'false') + '" aria-label="Chat mutes"><span class="switch-knob"></span></button></div>'
             + '<div class="mod-switch-row"><div class="mod-switch-text"><div class="list-title">Account bans</div>'
-            + '<div class="small dim">Bans block chat, file uploads, games and new sign-ups from the same device. Admin accounts cannot be banned.</div></div>'
+            + '<div class="small dim">Banned people cannot chat, upload files or play games.</div></div>'
             + '<button type="button" class="switch' + (bansOn ? ' on' : '') + '" id="modBansSwitch" role="switch" aria-checked="' + (bansOn ? 'true' : 'false') + '" aria-label="Account bans"><span class="switch-knob"></span></button></div>'
-            + '<div class="mod-card-foot"><span class="small dim">Saved right away and recorded in the audit log.</span>'
+            + '<div class="mod-card-foot"><span class="small dim">Changes save right away and go to the audit log.</span>'
             + '<span class="small dim">' + mutedTotal + ' active mute' + (mutedTotal === 1 ? '' : 's') + ' · ' + bannedTotal + ' active ban' + (bannedTotal === 1 ? '' : 's') + '</span></div>'
             + '</section>';
+    }
+
+    async function applyModerationSettings(data, nextMutes, nextBans, buttons) {
+        var turningMutesOff = (data.mutes_enabled !== false) && !nextMutes;
+        var turningBansOff = (data.bans_enabled !== false) && !nextBans;
+        if (turningMutesOff || turningBansOff) {
+            var lines = [];
+            var mt = Number(data.muted_total) || 0;
+            var bt = Number(data.banned_total) || 0;
+            if (turningMutesOff) lines.push('This removes <strong>' + mt + '</strong> active mute' + (mt === 1 ? '' : 's') + '.');
+            if (turningBansOff) lines.push('This removes <strong>' + bt + '</strong> active ban' + (bt === 1 ? '' : 's') + '.');
+            var ok = await confirmDialog({
+                title: turningMutesOff ? 'Turn off chat mutes?' : 'Turn off account bans?',
+                messageHtml: lines.join(' ') + '<div class="small dim mt">People affected can chat or use the site again right away. You can turn the switch back on later.</div>',
+                confirmLabel: 'Turn off'
+            });
+            if (!ok) return false;
+        }
+        (buttons || []).forEach(function (b) { if (b) b.disabled = true; });
+        try {
+            var res = await rpc('admin_set_moderation_settings', { p_mutes_enabled: nextMutes, p_bans_enabled: nextBans });
+            var msg = 'Moderation settings saved.';
+            if (res && Number(res.cleared_mutes) > 0) msg += ' Removed ' + res.cleared_mutes + ' mute' + (Number(res.cleared_mutes) === 1 ? '' : 's') + '.';
+            if (res && Number(res.cleared_bans) > 0) msg += ' Removed ' + res.cleared_bans + ' ban' + (Number(res.cleared_bans) === 1 ? '' : 's') + '.';
+            toast(msg, 'ok');
+            state.users = null;
+            if (state.admin) loadView('overview');
+            return true;
+        } catch (e) {
+            (buttons || []).forEach(function (b) { if (b) b.disabled = false; });
+            toast(errorText(e), 'err');
+            if (state.admin) loadView('overview');
+            return false;
+        }
     }
 
     function bindModerationSwitches(data) {
         var mutesBtn = $('modMutesSwitch');
         var bansBtn = $('modBansSwitch');
         if (!mutesBtn || !bansBtn) return;
-        async function apply(nextMutes, nextBans) {
-            var turningMutesOff = (data.mutes_enabled !== false) && !nextMutes;
-            var turningBansOff = (data.bans_enabled !== false) && !nextBans;
-            if (turningMutesOff || turningBansOff) {
-                var lines = [];
-                var mt = Number(data.muted_total) || 0;
-                var bt = Number(data.banned_total) || 0;
-                if (turningMutesOff) lines.push('This removes <strong>' + mt + '</strong> active mute' + (mt === 1 ? '' : 's') + '.');
-                if (turningBansOff) lines.push('This removes <strong>' + bt + '</strong> active ban' + (bt === 1 ? '' : 's') + '.');
-                var ok = await confirmDialog({
-                    title: turningMutesOff ? 'Turn off chat mutes?' : 'Turn off account bans?',
-                    messageHtml: lines.join(' ') + '<div class="small dim mt">People affected can chat or use the site again right away. You can turn the switch back on later.</div>',
-                    confirmLabel: 'Turn off'
-                });
-                if (!ok) return;
-            }
-            mutesBtn.disabled = true;
-            bansBtn.disabled = true;
-            try {
-                var res = await rpc('admin_set_moderation_settings', { p_mutes_enabled: nextMutes, p_bans_enabled: nextBans });
-                var msg = 'Moderation settings saved.';
-                if (res && Number(res.cleared_mutes) > 0) msg += ' Removed ' + res.cleared_mutes + ' mute' + (Number(res.cleared_mutes) === 1 ? '' : 's') + '.';
-                if (res && Number(res.cleared_bans) > 0) msg += ' Removed ' + res.cleared_bans + ' ban' + (Number(res.cleared_bans) === 1 ? '' : 's') + '.';
-                toast(msg, 'ok');
-                state.users = null;
-                loadView('overview');
-            } catch (e) {
-                mutesBtn.disabled = false;
-                bansBtn.disabled = false;
-                toast(errorText(e), 'err');
-                loadView('overview');
-            }
-        }
         mutesBtn.addEventListener('click', function () {
-            apply(state.moderation.mutes_enabled !== true, state.moderation.bans_enabled !== false);
+            applyModerationSettings(data, data.mutes_enabled === false, data.bans_enabled !== false, [mutesBtn, bansBtn]);
         });
         bansBtn.addEventListener('click', function () {
-            apply(state.moderation.mutes_enabled !== false, state.moderation.bans_enabled !== true);
+            applyModerationSettings(data, data.mutes_enabled !== false, data.bans_enabled === false, [mutesBtn, bansBtn]);
         });
     }
 
+    function statTileHtml(s) {
+        var cls = 'stat' + (s.tone ? ' tone-' + s.tone : '') + (s.href ? ' stat-link' : '');
+        var inner = '<div class="stat-top"><span class="stat-label">' + esc(s.label) + '</span>'
+            + (s.href ? '<span class="stat-go" aria-hidden="true">→</span>' : '')
+            + '</div>'
+            + '<div class="stat-value">' + esc(s.value) + '</div>'
+            + '<div class="stat-hint">' + esc(s.hint) + '</div>';
+        if (s.href) {
+            return '<button type="button" class="' + cls + '" data-goto="' + esc(s.href) + '"'
+                + (s.filter ? ' data-goto-filter="' + esc(s.filter) + '"' : '') + '>' + inner + '</button>';
+        }
+        return '<div class="' + cls + '">' + inner + '</div>';
+    }
+
+    function attentionHtml(alerts) {
+        if (!alerts.length) {
+            return '<div class="attention-bar ok"><span class="attention-mark" aria-hidden="true">✓</span>'
+                + '<div class="attention-copy"><strong>All clear</strong><span>No open reports. Chat mutes and account bans are on.</span></div></div>';
+        }
+        return '<div class="attention-list">' + alerts.map(function (a) {
+            return '<div class="attention-bar ' + a.kind + '">'
+                + '<span class="attention-mark" aria-hidden="true">!</span>'
+                + '<div class="attention-copy"><strong>' + esc(a.title) + '</strong><span>' + esc(a.text) + '</span></div>'
+                + '<button class="btn small' + (a.kind === 'danger' ? ' danger' : '') + '" type="button" data-attention="' + esc(a.act) + '">' + esc(a.btn) + '</button>'
+                + '</div>';
+        }).join('') + '</div>';
+    }
+
     async function loadOverview(token) {
-        var data = await rpc('admin_overview');
+        var results = await Promise.all([
+            rpc('admin_overview'),
+            ensureUsers().catch(function () { return []; }),
+            sb.from('chat_reports')
+                .select('id,message_id,message_user_id,message_username,message_content,channel,reporter_name,reason,created_at', { count: 'exact' })
+                .eq('status', 'open')
+                .order('created_at', { ascending: false })
+                .limit(4)
+                .then(function (r) { return r.error ? { error: r.error } : r; }, function (e) { return { error: e }; }),
+            sb.from('admin_audit_log')
+                .select('id,admin_id,action,target,details,created_at')
+                .order('created_at', { ascending: false })
+                .limit(6)
+                .then(function (r) { return r.error ? { error: r.error } : r; }, function (e) { return { error: e }; })
+        ]);
         if (token !== state.viewToken) return;
+        var data = results[0] || {};
+        var reportsRes = results[2] || {};
+        var auditRes = results[3] || {};
+        var reports = [];
+        var openReports = null;
+        if (!reportsRes.error) {
+            reports = Array.isArray(reportsRes.data) ? reportsRes.data : [];
+            openReports = (typeof reportsRes.count === 'number') ? reportsRes.count : reports.length;
+        }
+        var auditLogs = (!auditRes.error && Array.isArray(auditRes.data)) ? auditRes.data : [];
+        setReportsBadge(openReports);
         state.moderation.mutes_enabled = data.mutes_enabled !== false;
         state.moderation.bans_enabled = data.bans_enabled !== false;
+        var mutesOn = data.mutes_enabled !== false;
+        var bansOn = data.bans_enabled !== false;
+        var mutedTotal = Number(data.muted_total) || 0;
+        var bannedTotal = Number(data.banned_total) || 0;
+        var usersTotal = Number(data.users_total) || 0;
+        var roomsTotal = Number(data.rooms_total) || 0;
+        setSub('Updated ' + new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }));
+
         var stats = [
-            { label: 'People', value: data.users_total, hint: data.online_now + ' online' },
-            { label: 'Messages', value: data.messages_total, hint: data.messages_today + ' today' },
-            { label: 'Muted', value: data.muted_total == null ? 0 : data.muted_total, hint: data.mutes_enabled === false ? 'Mutes off' : 'Mutes on' },
-            { label: 'Bans', value: data.banned_total, hint: data.bans_enabled === false ? 'Bans off' : 'Active' },
-            { label: 'Game rooms', value: data.rooms_active, hint: data.rooms_total + ' total' }
+            {
+                label: 'Open reports',
+                value: openReports === null ? '—' : fmtNum(openReports),
+                hint: openReports === null ? 'could not load' : (openReports > 0 ? 'waiting for review' : 'nothing waiting'),
+                tone: openReports === null ? '' : (openReports > 0 ? 'warn' : 'ok'),
+                href: 'reports'
+            },
+            { label: 'Online now', value: fmtNum(data.online_now), hint: fmtNum(usersTotal) + (usersTotal === 1 ? ' person' : ' people') + ' total', href: 'presence' },
+            { label: 'Muted', value: fmtNum(mutedTotal), hint: mutesOn ? 'mutes are on' : 'mutes are off', tone: mutesOn ? '' : 'danger', href: 'people', filter: 'muted' },
+            { label: 'Banned', value: fmtNum(bannedTotal), hint: bansOn ? 'bans are on' : 'bans are off', tone: bansOn ? '' : 'danger', href: 'people', filter: 'banned' },
+            { label: 'Messages', value: fmtNum(data.messages_total), hint: fmtNum(data.messages_today) + ' in the last 24 h', href: 'messages' },
+            { label: 'Active rooms', value: fmtNum(data.rooms_active == null ? 0 : data.rooms_active), hint: fmtNum(roomsTotal) + ' room' + (roomsTotal === 1 ? '' : 's') + ' in total', href: 'rooms' },
+            { label: 'Files', value: fmtNum(data.files_total == null ? 0 : data.files_total), hint: 'stored uploads' },
+            { label: 'Storage', value: formatBytes(data.storage_bytes), hint: 'used by files' }
         ];
-        var statsHtml = stats.map(function (s) {
-            return '<div class="stat"><div class="stat-label">' + esc(s.label) + '</div><div class="stat-value">' + esc(s.value) + '</div><div class="stat-hint">' + esc(s.hint) + '</div></div>';
-        }).join('');
+        var statsHtml = stats.map(statTileHtml).join('');
+
+        var alerts = [];
+        if (openReports === null) {
+            alerts.push({ kind: 'warn', title: 'Open reports could not be checked', text: 'Open the reports page to see if anything is waiting.', btn: 'Open reports', act: 'goto-reports' });
+        } else if (openReports > 0) {
+            alerts.push({
+                kind: 'warn',
+                title: openReports + ' open report' + (openReports === 1 ? '' : 's') + (openReports === 1 ? ' needs' : ' need') + ' review',
+                text: 'People reported chat messages. Check them before they pile up.',
+                btn: 'Review reports',
+                act: 'goto-reports'
+            });
+        }
+        if (!mutesOn) {
+            alerts.push({ kind: 'danger', title: 'Chat mutes are turned off', text: 'Muted people can send chat messages again while this is off.', btn: 'Turn mutes on', act: 'mutes-on' });
+        }
+        if (!bansOn) {
+            alerts.push({ kind: 'danger', title: 'Account bans are turned off', text: 'Banned accounts can use Borealis again while this is off.', btn: 'Turn bans on', act: 'bans-on' });
+        }
+
+        var reportsCardHtml;
+        if (openReports === null) {
+            reportsCardHtml = '<section class="card compact"><div class="card-head"><h2>Open reports</h2><button class="btn ghost small" type="button" data-goto="reports">All reports</button></div>'
+                + '<div class="empty-note bad"><span class="dot"></span>Could not load open reports.</div></section>';
+        } else if (!openReports) {
+            reportsCardHtml = '<section class="card compact"><div class="card-head"><h2>Open reports <span class="pill ok">0 open</span></h2><button class="btn ghost small" type="button" data-goto="reports">All reports</button></div>'
+                + '<div class="empty-note"><span class="dot"></span>No open reports. Reported messages show up here.</div></section>';
+        } else {
+            var reportRowsHtml = reports.map(function (r) {
+                var author = r.message_username || 'Guest';
+                var meta = [];
+                if (r.reporter_name) meta.push('by ' + r.reporter_name);
+                if (r.reason) meta.push('reason: ' + r.reason);
+                return '<div class="list-row report-row">' + avatarHtml(author, '', 'sm')
+                    + '<div class="list-main">'
+                    + '<div class="list-top"><span class="list-title">' + esc(author) + '</span>'
+                    + '<span class="pill">#' + esc(r.channel || 'general') + '</span>'
+                    + '<span class="list-meta">' + esc(timeAgo(r.created_at)) + '</span></div>'
+                    + '<div class="list-text report-quote">' + esc(r.message_content || '(message no longer available)') + '</div>'
+                    + (meta.length ? '<div class="list-meta">Reported ' + esc(meta.join(' · ')) + '</div>' : '')
+                    + '<div class="report-actions">'
+                    + '<button class="btn ghost small" type="button" data-ov-dismiss="' + esc(r.id) + '">Dismiss</button>'
+                    + '<button class="btn danger small" type="button" data-ov-delete="' + esc(r.id) + '">Delete message</button>'
+                    + '</div></div></div>';
+            }).join('');
+            reportsCardHtml = '<section class="card">'
+                + '<div class="card-head"><h2>Open reports <span class="pill warn">' + esc(fmtNum(openReports)) + ' open</span></h2>'
+                + '<button class="btn ghost small" type="button" data-goto="reports">All reports</button></div>'
+                + '<div class="list">' + reportRowsHtml + '</div>'
+                + (openReports > reports.length ? '<div class="small dim mt">Showing ' + reports.length + ' of ' + esc(fmtNum(openReports)) + '. Open reports to see the rest.</div>' : '')
+                + '</section>';
+        }
 
         var recentMsgs = data.recent_messages || [];
         var msgsHtml = recentMsgs.length
@@ -443,15 +607,98 @@
             }).join('') + '</div>'
             : '<div class="empty-state">No accounts.</div>';
 
-        $('view').innerHTML = '<div class="stats-grid">' + statsHtml + '</div>'
-            + moderationCardHtml(data)
+        var auditHtml = auditLogs.length
+            ? '<div class="act-list">' + auditLogs.map(function (log) {
+                var details = auditDetailsText(log);
+                if (details === '{}') details = '';
+                return '<div class="act-row"><span class="act-dot" aria-hidden="true"></span><div class="act-main">'
+                    + '<div class="act-top"><span class="act-title">' + esc(AUDIT_ACTIONS[log.action] || log.action) + '</span>'
+                    + '<span class="act-time">' + esc(timeAgo(log.created_at)) + '</span></div>'
+                    + '<div class="act-sub">' + esc(auditTargetText(log)) + ' · by ' + esc(staffName(log.admin_id)) + '</div>'
+                    + (details ? '<div class="act-detail">' + esc(details) + '</div>' : '')
+                    + '</div></div>';
+            }).join('') + '</div>'
+            : '<div class="empty-note' + (auditRes.error ? ' bad' : '') + '"><span class="dot"></span>' + (auditRes.error ? 'Could not load recent staff actions.' : 'No staff actions yet.') + '</div>';
+
+        $('view').innerHTML = attentionHtml(alerts)
+            + '<div class="stats-grid kpi-grid">' + statsHtml + '</div>'
             + '<div class="overview-grid">'
+            + '<div class="overview-col">'
+            + reportsCardHtml
             + '<section class="card"><div class="card-head"><h2>Recent messages</h2><button class="btn ghost small" type="button" data-goto="messages">All messages</button></div>' + msgsHtml + '</section>'
+            + '</div>'
+            + '<div class="overview-col">'
+            + moderationCardHtml(data)
             + '<section class="card"><div class="card-head"><h2>New people</h2><button class="btn ghost small" type="button" data-goto="people">All people</button></div>' + usersHtml + '</section>'
+            + '<section class="card"><div class="card-head"><h2>Recent staff actions</h2><button class="btn ghost small" type="button" data-goto="audit">Audit log</button></div>' + auditHtml + '</section>'
+            + '</div>'
             + '</div>';
 
-        $('view').querySelectorAll('[data-goto]').forEach(function (btn) {
-            btn.addEventListener('click', function () { loadView(btn.dataset.goto); });
+        var view = $('view');
+        view.querySelectorAll('[data-goto]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var target = btn.dataset.goto;
+                if (target === 'people' && btn.dataset.gotoFilter) {
+                    state.people.search = '';
+                    state.people.filter = btn.dataset.gotoFilter;
+                }
+                loadView(target);
+            });
+        });
+        view.querySelectorAll('[data-attention]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var act = btn.dataset.attention;
+                if (act === 'goto-reports') loadView('reports');
+                else if (act === 'mutes-on') applyModerationSettings(data, true, bansOn, []);
+                else if (act === 'bans-on') applyModerationSettings(data, mutesOn, true, []);
+            });
+        });
+        view.querySelectorAll('[data-ov-dismiss]').forEach(function (btn) {
+            btn.addEventListener('click', async function () {
+                var id = Number(btn.dataset.ovDismiss);
+                var ok = await confirmDialog({
+                    title: 'Dismiss this report?',
+                    messageHtml: 'The message stays in chat.',
+                    confirmLabel: 'Dismiss',
+                    danger: false
+                });
+                if (!ok) return;
+                btn.disabled = true;
+                try {
+                    await rpc('admin_resolve_report', { p_id: id, p_action: 'dismiss' });
+                    toast('Report dismissed.', 'ok');
+                    refreshReportsBadge();
+                    if (state.admin && state.view === 'overview') loadView('overview');
+                } catch (e) {
+                    btn.disabled = false;
+                    toast(errorText(e), 'err');
+                }
+            });
+        });
+        view.querySelectorAll('[data-ov-delete]').forEach(function (btn) {
+            btn.addEventListener('click', async function () {
+                var id = Number(btn.dataset.ovDelete);
+                var row = reports.find(function (r) { return Number(r.id) === id; });
+                var preview = row
+                    ? '<div class="mini-item mt"><div class="grow"><strong>' + esc(row.message_username || 'Guest') + ':</strong> ' + esc(row.message_content || '') + '</div></div>'
+                    : 'Cannot be undone.';
+                var ok = await confirmDialog({
+                    title: 'Delete the reported message?',
+                    messageHtml: preview + '<div class="small dim mt">Also resolves every open report for this message.</div>',
+                    confirmLabel: 'Delete message'
+                });
+                if (!ok) return;
+                btn.disabled = true;
+                try {
+                    await rpc('admin_resolve_report', { p_id: id, p_action: 'delete' });
+                    toast('Reported message deleted.', 'ok');
+                    refreshReportsBadge();
+                    if (state.admin && state.view === 'overview') loadView('overview');
+                } catch (e) {
+                    btn.disabled = false;
+                    toast(errorText(e), 'err');
+                }
+            });
         });
         bindModerationSwitches(data);
     }
@@ -675,7 +922,7 @@
         if (token !== state.viewToken) return;
         var filter = state.reports.status || 'open';
         var q = sb.from('chat_reports')
-            .select('id,message_id,message_user_id,message_username,message_content,channel,reporter_id,reporter_name,reason,status,created_at,reviewed_by,reviewed_at')
+            .select('id,message_id,message_user_id,message_username,message_content,channel,reporter_id,reporter_name,reason,status,created_at,reviewed_by,reviewed_at', { count: 'exact' })
             .order('created_at', { ascending: false })
             .limit(200);
         if (filter !== 'all') q = q.eq('status', filter);
@@ -683,6 +930,7 @@
         if (res.error) throw res.error;
         if (token !== state.viewToken) return;
         var reports = res.data || [];
+        if (filter === 'open') setReportsBadge(typeof res.count === 'number' ? res.count : reports.length);
         setSub(reports.length + (reports.length === 1 ? ' report' : ' reports'));
 
         var rowsHtml = reports.map(function (r) {
@@ -742,6 +990,7 @@
                 try {
                     await rpc('admin_resolve_report', { p_id: id, p_action: 'dismiss' });
                     toast('Report dismissed.', 'ok');
+                    refreshReportsBadge();
                     loadView('reports');
                 } catch (e) { toast(errorText(e), 'err'); }
             });
@@ -762,6 +1011,7 @@
                 try {
                     await rpc('admin_resolve_report', { p_id: id, p_action: 'delete' });
                     toast('Reported message deleted.', 'ok');
+                    refreshReportsBadge();
                     loadView('reports');
                 } catch (e) { toast(errorText(e), 'err'); }
             });
@@ -1396,9 +1646,25 @@
         settings: ['update_moderation_settings']
     };
 
+    function auditTargetText(log) {
+        var targetText = log.target || '—';
+        var targetUser = log.target ? state.usersById.get(log.target) : null;
+        if (targetUser) {
+            targetText = targetUser.pseudo ? '@' + targetUser.pseudo + ' · ' + (targetUser.display_name || '') : (targetUser.display_name || targetUser.email || log.target);
+        } else if (log.action === 'delete_message' || log.action === 'mod_delete_message' || log.action === 'edit_message') {
+            targetText = 'message #' + log.target;
+        } else if (log.action === 'resolve_report') {
+            targetText = 'report #' + log.target;
+        } else if (log.action === 'update_moderation_settings') {
+            targetText = 'Moderation settings';
+        }
+        return targetText;
+    }
+
     function auditDetailsText(log) {
         var d = log.details || {};
         var parts = [];
+        if (d.email) parts.push(d.email);
         if (Object.prototype.hasOwnProperty.call(d, 'minutes') || Object.prototype.hasOwnProperty.call(d, 'indefinite')) {
             if (d.indefinite === true || d.minutes === null) parts.push('permanent');
             else if (d.minutes !== undefined && d.minutes !== null) parts.push(d.minutes + ' min');
@@ -1434,21 +1700,8 @@
         setSub(logs.length + (logs.length === 1 ? ' action' : ' actions'));
 
         var rowsHtml = logs.map(function (log) {
-            var actor = log.admin_id ? state.usersById.get(log.admin_id) : null;
-            var actorName = actor
-                ? (actor.pseudo ? '@' + actor.pseudo : (actor.display_name || actor.email || log.admin_id))
-                : (log.admin_id || 'system');
-            var targetText = log.target || '—';
-            var targetUser = log.target ? state.usersById.get(log.target) : null;
-            if (targetUser) {
-                targetText = targetUser.pseudo ? '@' + targetUser.pseudo + ' · ' + (targetUser.display_name || '') : (targetUser.display_name || targetUser.email || log.target);
-            } else if (log.action === 'delete_message' || log.action === 'mod_delete_message' || log.action === 'edit_message') {
-                targetText = 'message #' + log.target;
-            } else if (log.action === 'resolve_report') {
-                targetText = 'report #' + log.target;
-            } else if (log.action === 'update_moderation_settings') {
-                targetText = 'Moderation settings';
-            }
+            var actorName = staffName(log.admin_id);
+            var targetText = auditTargetText(log);
             var detailsText = auditDetailsText(log);
             var detailsJson = JSON.stringify(log.details || {});
             return '<tr>'
