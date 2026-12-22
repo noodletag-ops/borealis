@@ -479,8 +479,75 @@
         }).join('') + '</div>';
     }
 
+    function weekDayBuckets() {
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var out = [];
+        for (var i = 6; i >= 0; i--) {
+            var start = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+            var end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 1);
+            out.push({
+                start: start,
+                end: end,
+                day: start.toLocaleDateString(undefined, { weekday: 'short' }),
+                full: start.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }),
+                isToday: i === 0
+            });
+        }
+        return out;
+    }
+
+    function weekSeriesHtml(series) {
+        var head = '<div class="week-chart-head"><span class="week-series-label">' + esc(series.label) + '</span>'
+            + '<span class="week-series-total">' + (series.counts ? esc(series.total) : '—') + '</span></div>';
+        if (!series.counts) {
+            return '<div class="week-chart ' + series.cls + '">' + head
+                + '<div class="empty-note bad"><span class="dot"></span>' + esc(series.failText || 'Could not load.') + '</div></div>';
+        }
+        var max = 1;
+        for (var i = 0; i < series.counts.length; i++) {
+            if (series.counts[i] > max) max = series.counts[i];
+        }
+        var summary = [];
+        var cols = series.counts.map(function (n, idx) {
+            var d = series.days[idx];
+            var unit = n === 1 ? series.unit[0] : series.unit[1];
+            summary.push(d.day + ' ' + n);
+            var tip = d.full + (d.isToday ? ' (today)' : '') + ': ' + fmtNum(n) + ' ' + unit;
+            var barH = n > 0 ? Math.max(6, Math.round((n / max) * 64)) : 2;
+            var barY = 64 - barH;
+            return '<div class="week-col' + (d.isToday ? ' is-today' : '') + '" title="' + esc(tip) + '">'
+                + '<span class="week-val' + (n ? '' : ' is-zero') + '">' + esc(fmtNum(n)) + '</span>'
+                + '<div class="week-track"><svg class="week-bar" viewBox="0 0 24 64" preserveAspectRatio="none" aria-hidden="true">'
+                + '<rect class="week-rect' + (n ? '' : ' is-empty') + '" x="0" y="' + barY + '" width="24" height="' + barH + '" rx="4"></rect>'
+                + '</svg></div>'
+                + '<span class="week-day">' + esc(d.day) + '</span>'
+                + '</div>';
+        }).join('');
+        return '<div class="week-chart ' + series.cls + '">' + head
+            + '<div class="week-bars" role="img" aria-label="' + esc(series.label + ' per day: ' + summary.join(', ')) + '">' + cols + '</div>'
+            + (series.note ? '<div class="week-note">' + esc(series.note) + '</div>' : '')
+            + '</div>';
+    }
+
+    function weekChartCardHtml(days, messages, signups, signupsNote) {
+        var msgTotal = messages ? messages.reduce(function (a, b) { return a + b; }, 0) : null;
+        var signupTotal = signups ? signups.reduce(function (a, b) { return a + b; }, 0) : null;
+        var pillParts = [
+            msgTotal === null ? 'messages unavailable' : fmtNum(msgTotal) + ' message' + (msgTotal === 1 ? '' : 's'),
+            signupTotal === null ? 'new people unavailable' : fmtNum(signupTotal) + ' new ' + (signupTotal === 1 ? 'person' : 'people')
+        ];
+        return '<section class="card week-card">'
+            + '<div class="card-head"><h2>Last 7 days</h2><span class="pill">' + esc(pillParts.join(' · ')) + '</span></div>'
+            + '<div class="week-charts">'
+            + weekSeriesHtml({ cls: 'messages', label: 'Messages sent', total: msgTotal, counts: messages, days: days, unit: ['message', 'messages'], failText: 'Could not load messages.' })
+            + weekSeriesHtml({ cls: 'signups', label: 'New people', total: signupTotal, counts: signups, days: days, unit: ['new person', 'new people'], failText: 'Could not load people.', note: signupsNote || '' })
+            + '</div></section>';
+    }
+
     async function loadOverview(token) {
-        var results = await Promise.all([
+        var days = weekDayBuckets();
+        var overviewPromises = [
             rpc('admin_overview'),
             ensureUsers().catch(function () { return []; }),
             sb.from('chat_reports')
@@ -494,11 +561,24 @@
                 .order('created_at', { ascending: false })
                 .limit(6)
                 .then(function (r) { return r.error ? { error: r.error } : r; }, function (e) { return { error: e }; })
-        ]);
+        ];
+        days.forEach(function (d) {
+            overviewPromises.push(
+                sb.from('chat_messages')
+                    .select('id', { count: 'exact', head: true })
+                    .gte('created_at', d.start.toISOString())
+                    .lt('created_at', d.end.toISOString())
+                    .then(function (r) { return (r && !r.error && typeof r.count === 'number') ? r.count : null; },
+                          function () { return null; })
+            );
+        });
+        var results = await Promise.all(overviewPromises);
         if (token !== state.viewToken) return;
         var data = results[0] || {};
         var reportsRes = results[2] || {};
         var auditRes = results[3] || {};
+        var dayCounts = results.slice(4, 11);
+        var messagesWeek = (dayCounts.length === days.length && dayCounts.indexOf(null) === -1) ? dayCounts : null;
         var reports = [];
         var openReports = null;
         if (!reportsRes.error) {
@@ -515,6 +595,22 @@
         var bannedTotal = Number(data.banned_total) || 0;
         var usersTotal = Number(data.users_total) || 0;
         var roomsTotal = Number(data.rooms_total) || 0;
+        var usersWeek = (Array.isArray(results[1]) && results[1].length) ? results[1] : [];
+        var signupsWeek = null;
+        if (usersWeek.length || usersTotal === 0) {
+            signupsWeek = days.map(function (d) {
+                var from = d.start.getTime(), to = d.end.getTime();
+                var c = 0;
+                for (var ui = 0; ui < usersWeek.length; ui++) {
+                    var t = Date.parse(usersWeek[ui] && usersWeek[ui].created_at);
+                    if (isFinite(t) && t >= from && t < to) c++;
+                }
+                return c;
+            });
+        }
+        var signupsNote = (signupsWeek && usersTotal > usersWeek.length)
+            ? 'Counts the newest ' + usersWeek.length + ' accounts only.'
+            : '';
         setSub('Updated ' + new Date().toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }));
 
         var stats = [
@@ -622,6 +718,7 @@
 
         $('view').innerHTML = attentionHtml(alerts)
             + '<div class="stats-grid kpi-grid">' + statsHtml + '</div>'
+            + weekChartCardHtml(days, messagesWeek, signupsWeek, signupsNote)
             + '<div class="overview-grid">'
             + '<div class="overview-col">'
             + reportsCardHtml

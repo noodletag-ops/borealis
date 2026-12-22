@@ -1823,6 +1823,96 @@
         .account-avatar-status:empty { display: none; }
         .account-avatar-status.ok { color: var(--accent); }
         .account-avatar-status.err { color: var(--danger); }
+        /* saved games */
+        .account-saves { margin-top: 22px; }
+        .account-saves-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .account-saves-head > label {
+            color: var(--text-2);
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        .account-saves-count { color: var(--text-dim); font-size: 0.68rem; }
+        .account-saves-count:empty { display: none; }
+        .account-saves-list { display: flex; flex-direction: column; gap: 6px; }
+        .account-saves-empty {
+            padding: 14px;
+            color: var(--text-dim);
+            font-size: 0.72rem;
+            text-align: center;
+            background: var(--s1);
+            border-radius: 12px;
+        }
+        .account-save-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 10px;
+            background: var(--s1);
+            border: 1px solid transparent;
+            border-radius: 12px;
+            transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
+        }
+        .account-save-row:hover { background: var(--s2); border-color: var(--border); }
+        .account-save-cover {
+            flex-shrink: 0;
+            width: 42px;
+            height: 42px;
+            object-fit: cover;
+            background: var(--s2);
+            border-radius: 10px;
+        }
+        .account-save-main { flex: 1; min-width: 0; }
+        .account-save-name {
+            overflow: hidden;
+            color: var(--text);
+            font-size: 0.8rem;
+            font-weight: 500;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+        .account-save-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 4px 8px;
+            margin-top: 3px;
+            color: var(--text-dim);
+            font-size: 0.66rem;
+        }
+        .account-save-state {
+            padding: 1px 7px;
+            border-radius: var(--radius-pill);
+            background: var(--s2);
+            white-space: nowrap;
+        }
+        .account-save-state.ok { color: var(--accent); background: var(--accent-glow); }
+        .account-save-state.pending { color: #d8c08d; background: rgba(216, 192, 141, 0.1); }
+        .account-save-state.err { color: var(--danger); background: rgba(232, 160, 160, 0.1); }
+        .account-save-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+        .account-save-play { height: 34px; padding: 0 15px; font-size: 0.72rem; }
+        .account-save-play:disabled { opacity: 0.45; cursor: default; }
+        .account-save-del {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            padding: 0;
+            color: var(--text-dim);
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: color 0.2s var(--ease), background 0.2s var(--ease);
+        }
+        .account-save-del:hover { color: var(--danger); background: rgba(232, 160, 160, 0.08); }
+        .account-save-del svg { width: 15px; height: 15px; }
         .account-admin-link {
             display: flex;
             align-items: center;
@@ -5157,6 +5247,10 @@
             .account-input-row { gap: 6px; }
             .account-input-row .preset-btn { padding: 0 14px; }
             #account-user-id { font-size: 0.55rem; }
+            .account-save-row { gap: 8px; padding: 8px; }
+            .account-save-cover { width: 34px; height: 34px; border-radius: 9px; }
+            .account-save-play { height: 30px; padding: 0 10px; }
+            .account-save-del { width: 28px; height: 30px; }
         }
         @media (hover: none) {
             .games-heart-btn { opacity: 1; }
@@ -6127,11 +6221,20 @@
                             </div>
                         </div>
                         <div class="account-field">
-                            <label for="account-saves-status">Game saves</label>
+                            <label for="account-saves-status">Cloud sync</label>
                             <div class="account-input-row">
                                 <input type="text" id="account-saves-status" value="on — saves sync with your account" disabled="">
                                 <button class="preset-btn" id="account-saves-sync-btn" onclick="gameSavesSyncNow()">Sync</button>
                             </div>
+                        </div>
+                    </div>
+                    <div class="account-saves" id="account-saves">
+                        <div class="account-saves-head">
+                            <label>Saved games</label>
+                            <span class="account-saves-count" id="account-saves-count"></span>
+                        </div>
+                        <div class="account-saves-list" id="account-saves-list">
+                            <div class="account-saves-empty">No saved games yet. Games you play will show up here.</div>
                         </div>
                     </div>
                     <a class="account-admin-link" id="account-admin-link" href="/admin/" style="display: none;">Open Admin Panel</a>
@@ -13071,6 +13174,10 @@
         // --- GAME SAVES (per-game storage on this origin + account sync) ---
         var GAME_SAVE_PREFIX = 'gsv:';
         var GAME_SAVE_META_KEY = 'gsv.meta.v1';
+        var GAME_SAVE_INFO_KEY = 'gsv.info.v1';
+        var _gameSaveListToken = 0;
+        var _gameSaveCatalogCache = null;
+        var _gameSaveRows = {};
         var _gameSaveActiveKey = null;
         var _gameSaveTimer = null;
         var _gameSaveSyncUser = null;
@@ -13731,6 +13838,212 @@
             el.title = text;
             var btn = document.getElementById('account-saves-sync-btn');
             if (btn) btn.disabled = (_gameSaveStatus === 'syncing');
+            gameSavesRenderList();
+        }
+
+        function gameSavesInfoAll() {
+            try {
+                var m = JSON.parse(localStorage.getItem(GAME_SAVE_INFO_KEY) || '{}');
+                return (m && typeof m === 'object') ? m : {};
+            } catch (e) { return {}; }
+        }
+
+        function gameSavesInfoWrite(all) {
+            try { localStorage.setItem(GAME_SAVE_INFO_KEY, JSON.stringify(all || {})); } catch (e) {}
+        }
+
+        function gameSavesRememberGame(file, key) {
+            if (!file || !key) return;
+            var all = gameSavesInfoAll();
+            all[key] = {
+                id: file.id != null ? String(file.id) : '',
+                name: file.name || '',
+                url: file.url || '',
+                cover: file.cover || '',
+                lastPlayedAt: Date.now()
+            };
+            gameSavesInfoWrite(all);
+            gameSavesRenderList();
+        }
+
+        function gameSavesTimeAgo(ms) {
+            var t = Number(ms) || 0;
+            if (!t) return 'just now';
+            var sec = Math.max(0, Math.round((Date.now() - t) / 1000));
+            if (sec < 45) return 'just now';
+            if (sec < 3600) return Math.max(1, Math.round(sec / 60)) + ' min ago';
+            if (sec < 86400) return Math.round(sec / 3600) + ' h ago';
+            if (sec < 86400 * 7) return Math.round(sec / 86400) + ' d ago';
+            try { return new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); }
+            catch (e) { return 'recently'; }
+        }
+
+        function gameSavesSyncState(meta, uid) {
+            if (!uid) return { text: 'on this device', tone: 'local' };
+            if (meta.dirty && meta.error) return { text: 'sync failed', tone: 'err' };
+            if (_gameSaveStatus === 'syncing' || meta.dirty) return { text: 'waiting to sync', tone: 'pending' };
+            if (meta.owner !== uid || !meta.cloudAt) return { text: 'saving to account', tone: 'pending' };
+            return { text: 'synced', tone: 'ok' };
+        }
+
+        async function gameSavesCatalogMap() {
+            if (_gameSaveCatalogCache) return _gameSaveCatalogCache;
+            var list = (zones && zones.length) ? zones : [];
+            if (!list.length) {
+                try { list = await gamesPrimeCatalog(); } catch (e) { list = []; }
+            }
+            if (!list || !list.length) return {};
+            var map = {};
+            for (var i = 0; i < list.length; i++) {
+                var g = list[i];
+                if (!g || !g.url || g.url === '__builtin__') continue;
+                map[gameSaveKeyFor(g)] = g;
+            }
+            _gameSaveCatalogCache = map;
+            return map;
+        }
+
+        function gameSavesResolve(key, infoAll, histMap, catalogMap) {
+            var info = infoAll[key] || {};
+            var hist = histMap[key] || null;
+            var cat = catalogMap[key] || null;
+            return {
+                name: info.name || (hist && hist.gameName) || (cat && cat.name) || 'Saved game',
+                url: info.url || (hist && hist.gameUrl) || (cat && cat.url) || '',
+                id: info.id || (hist && hist.gameId) || (cat && cat.id != null ? String(cat.id) : ''),
+                cover: info.cover || (hist && hist.cover) || (cat && cat.cover) || '',
+                lastPlayedAt: Number(info.lastPlayedAt) || 0
+            };
+        }
+
+        async function gameSavesRenderList() {
+            var listEl = document.getElementById('account-saves-list');
+            if (!listEl) return;
+            var token = ++_gameSaveListToken;
+            var metaAll = gameSavesMetaAll();
+            var infoAll = gameSavesInfoAll();
+            var keys = Object.keys(metaAll).filter(function (k) {
+                var m = metaAll[k];
+                return m && typeof m === 'object' && (m.dirty || Number(m.updatedAt) > 0 || Number(m.cloudAt) > 0);
+            });
+            var catalogMap = keys.length ? await gameSavesCatalogMap() : {};
+            if (token !== _gameSaveListToken) return;
+            var histMap = {};
+            var hist = getPlayHistory();
+            for (var h = 0; h < hist.length; h++) {
+                var he = hist[h];
+                if (!he || !he.gameUrl) continue;
+                var hk = gameSaveKeyFor({ id: he.gameId, url: he.gameUrl });
+                if (!histMap[hk]) histMap[hk] = he;
+            }
+            var rows = keys.map(function (k) {
+                var m = metaAll[k];
+                var r = gameSavesResolve(k, infoAll, histMap, catalogMap);
+                r.key = k;
+                r.meta = m;
+                r.playedAt = r.lastPlayedAt || Number(m.updatedAt) || Number(m.cloudAt) || 0;
+                r.hasPlayed = !!r.lastPlayedAt;
+                return r;
+            }).sort(function (a, b) { return b.playedAt - a.playedAt; });
+            _gameSaveRows = {};
+            for (var ri = 0; ri < rows.length; ri++) _gameSaveRows[rows[ri].key] = rows[ri];
+            var countEl = document.getElementById('account-saves-count');
+            if (countEl) countEl.textContent = rows.length ? rows.length + (rows.length === 1 ? ' game' : ' games') : '';
+            if (!rows.length) {
+                listEl.innerHTML = '<div class="account-saves-empty">No saved games yet. Games you play will show up here.</div>';
+                return;
+            }
+            listEl.innerHTML = '';
+            var uid = _gameSaveSyncUser;
+            rows.forEach(function (r) {
+                var row = document.createElement('div');
+                row.className = 'account-save-row';
+
+                var img = document.createElement('img');
+                img.className = 'account-save-cover';
+                img.alt = '';
+                img.loading = 'lazy';
+                img.src = /^(https?:\/\/|data:image\/)/i.test(r.cover) ? r.cover : gamesMakeCover(r.name);
+                img.onerror = function () { this.onerror = null; this.src = gamesMakeCover(r.name); };
+
+                var main = document.createElement('div');
+                main.className = 'account-save-main';
+                var nameEl = document.createElement('div');
+                nameEl.className = 'account-save-name';
+                nameEl.textContent = r.name;
+                var metaEl = document.createElement('div');
+                metaEl.className = 'account-save-meta';
+                var timeEl = document.createElement('span');
+                timeEl.textContent = r.playedAt ? ((r.hasPlayed ? 'last played ' : 'saved ') + gameSavesTimeAgo(r.playedAt)) : 'saved';
+                var stateEl = document.createElement('span');
+                stateEl.className = 'account-save-state';
+                var st = gameSavesSyncState(r.meta, uid);
+                stateEl.classList.add(st.tone);
+                stateEl.textContent = st.text;
+                metaEl.appendChild(timeEl);
+                metaEl.appendChild(stateEl);
+                main.appendChild(nameEl);
+                main.appendChild(metaEl);
+
+                var actions = document.createElement('div');
+                actions.className = 'account-save-actions';
+                var playBtn = document.createElement('button');
+                playBtn.type = 'button';
+                playBtn.className = 'preset-btn account-save-play';
+                playBtn.textContent = 'Play';
+                if (r.url) {
+                    playBtn.addEventListener('click', function () { gameSavesPlay(r.key); });
+                } else {
+                    playBtn.disabled = true;
+                    playBtn.title = 'This game is not in the catalog right now.';
+                }
+                var delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'account-save-del';
+                delBtn.title = 'Delete save';
+                delBtn.setAttribute('aria-label', 'Delete the save for ' + r.name);
+                delBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
+                delBtn.addEventListener('click', function () { gameSavesRemove(r.key); });
+                actions.appendChild(playBtn);
+                actions.appendChild(delBtn);
+
+                row.appendChild(img);
+                row.appendChild(main);
+                row.appendChild(actions);
+                listEl.appendChild(row);
+            });
+        }
+
+        function gameSavesPlay(key) {
+            var r = _gameSaveRows && _gameSaveRows[key];
+            if (!r || !r.url) return;
+            nav('games');
+            openZone({ id: r.id, name: r.name, url: r.url, cover: r.cover });
+        }
+
+        async function gameSavesRemove(key) {
+            var r = (_gameSaveRows && _gameSaveRows[key]) || {};
+            var label = r.name || 'this game';
+            if (!confirm('Delete the saved progress for ' + label + '? This removes it on this device and from your account.')) return;
+            try {
+                if (_gameSaveActiveKey === key) await gameSavesEndSession();
+                if (_gameSaveBusy[key]) { try { await _gameSaveBusy[key]; } catch (e) {} }
+                var uid = await getCurrentUserId();
+                if (uid) {
+                    var sb = getSupabase();
+                    if (sb) {
+                        var res = await sb.from('game_saves').delete().eq('user_id', uid).eq('game_key', key);
+                        if (res.error) throw res.error;
+                    }
+                }
+                await gameSavesApplyLocal(key, null);
+                gameSavesMetaSet(key, null);
+                var info = gameSavesInfoAll();
+                if (info[key]) { delete info[key]; gameSavesInfoWrite(info); }
+                gameSavesRenderList();
+            } catch (e) {
+                alert('Could not delete the save: ' + (e && e.message ? e.message : e));
+            }
         }
 
         async function gameSavesSyncNow() {
@@ -13804,6 +14117,7 @@
             const url = file.url;
             const gameKey = zoneGameKeyFor(file);
             const saveKey = gameSaveKeyFor(file);
+            gameSavesRememberGame(file, saveKey);
             const token = ++zoneGameLoadToken;
             document.getElementById('zoneName').textContent = file.name;
             zoneViewer.dataset.zoneId = file.id;
@@ -16015,6 +16329,7 @@
                 achSection.style.display = 'none';
                 profileTab.classList.add('active');
                 achTab.classList.remove('active');
+                if (typeof gameSavesRenderList === 'function') gameSavesRenderList();
             } else {
                 profileContent.style.display = 'none';
                 achSection.style.display = 'flex';
