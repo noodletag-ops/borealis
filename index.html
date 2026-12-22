@@ -7210,9 +7210,98 @@
             }
         }
 
+        var CHAT_LIVE_CHANNEL = 'borealis-chat-live';
+        var chatPollTicks = 0;
+        var chatLiveChannel = null;
+        var chatLiveJoined = false;
+        var chatLiveRefreshTimer = null;
+        var chatLiveLastRefreshAt = 0;
+        var chatLiveNotifyTimer = null;
+        var chatLiveNotifyLastAt = 0;
+
+        function chatInitLiveChannel() {
+            if (chatLiveChannel) return;
+            var sb = getSupabase();
+            if (!sb || typeof sb.channel !== 'function') return;
+            try {
+                var ch = sb.channel(CHAT_LIVE_CHANNEL, { config: { broadcast: { self: false } } });
+                chatLiveChannel = ch;
+                ch.on('broadcast', { event: 'chat' }, function (msg) {
+                    var p = (msg && msg.payload) ? msg.payload : msg;
+                    chatLiveOnSignal(p || {});
+                });
+                ch.subscribe(function (status) {
+                    if (chatLiveChannel !== ch) return;
+                    if (status === 'SUBSCRIBED') chatLiveJoined = true;
+                    else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') chatLiveJoined = false;
+                });
+            } catch (e) {
+                chatLiveChannel = null;
+                chatLiveJoined = false;
+            }
+        }
+
+        function chatLiveChannelKnown(id) {
+            for (var i = 0; i < CHAT_CHANNELS.length; i++) {
+                if (CHAT_CHANNELS[i].id === id) return true;
+            }
+            return false;
+        }
+
+        // Signals carry only a channel id and a kind. Clients fetch the real row from the
+        // database, so account rights, bans, mutes and moderation still apply.
+        function chatLiveOnSignal(p) {
+            if (!p || !chatLiveChannelKnown(p.channel)) return;
+            if (currentPage === 'chat') {
+                if (p.channel === chatActiveChannel) chatLiveRefreshSoon();
+                return;
+            }
+            if (p.kind === 'change') return;
+            chatLiveNotifySoon();
+        }
+
+        function chatLiveRefreshSoon() {
+            if (chatLiveRefreshTimer) return;
+            var since = Date.now() - chatLiveLastRefreshAt;
+            var wait = since >= 1200 ? 60 : (1200 - since);
+            chatLiveRefreshTimer = setTimeout(function () {
+                chatLiveRefreshTimer = null;
+                if (currentPage !== 'chat' || document.hidden) return;
+                chatLiveLastRefreshAt = Date.now();
+                fetchChatMessages(false);
+            }, wait);
+        }
+
+        function chatLiveNotifySoon() {
+            if (chatLiveNotifyTimer) return;
+            var since = Date.now() - chatLiveNotifyLastAt;
+            var wait = since >= 900 ? 120 : (900 - since);
+            chatLiveNotifyTimer = setTimeout(function () {
+                chatLiveNotifyTimer = null;
+                chatLiveNotifyLastAt = Date.now();
+                chatNotifyPoll();
+            }, wait);
+        }
+
+        function chatLiveBroadcast(payload) {
+            var ch = chatLiveChannel;
+            if (!ch || typeof ch.send !== 'function') return;
+            try {
+                var sent = ch.send({ type: 'broadcast', event: 'chat', payload: payload });
+                if (sent && typeof sent.catch === 'function') sent.catch(function () {});
+            } catch (e) {}
+        }
+
         function startChatPolling() {
             stopChatPolling();
-            chatPollTimer = setInterval(function() { fetchChatMessages(false); }, 3000);
+            chatPollTicks = 0;
+            chatPollTimer = setInterval(function() {
+                if (document.hidden) return;
+                chatPollTicks++;
+                // A connected live channel is the fast path; poll slowly as a safety net.
+                if (chatLiveJoined && (chatPollTicks % 10) !== 0) return;
+                fetchChatMessages(false);
+            }, 3000);
         }
 
         function stopChatPolling() {
@@ -7288,8 +7377,16 @@
             chatNotifyStarted = true;
             try { chatNotifyLastId = Number(localStorage.getItem('borealis_chat_notify_id')) || 0; } catch(e) { chatNotifyLastId = 0; }
             chatUpdateNavBadge();
+            chatInitLiveChannel();
             setTimeout(chatNotifyPoll, 5000);
-            chatNotifyTimer = setInterval(chatNotifyPoll, 12000);
+            var notifyTicks = 0;
+            chatNotifyTimer = setInterval(function() {
+                if (document.hidden) return;
+                notifyTicks++;
+                // With the live channel connected, only keep the slow safety poll.
+                if (chatLiveJoined && (notifyTicks % 5) !== 0) return;
+                chatNotifyPoll();
+            }, 12000);
         }
 
         function stopChatNotifyPolling() {
@@ -7341,6 +7438,7 @@
         }
 
         async function chatNotifyPoll() {
+            if (document.hidden) return;
             if (currentPage === 'chat') {
                 if (chatNavUnread) chatClearNavUnread();
                 if (chatNotifyLastId) return;
@@ -7719,6 +7817,7 @@
                     if (!sb) throw new Error('Not connected.');
                     var res = await sb.rpc('admin_update_message', { p_id: Number(msg.id), p_content: next });
                     if (res.error) throw res.error;
+                    chatLiveBroadcast({ channel: chatActiveChannel, kind: 'change' });
                     div.dataset.content = next;
                     textEl.classList.toggle('is-emoji', chatIsEmojiOnly(next));
                     textEl.innerHTML = chatFormatText(next);
@@ -7754,6 +7853,7 @@
                     var rpcName = chatIsAdmin ? 'admin_delete_message' : 'mod_delete_message';
                     var res = await sb.rpc(rpcName, { p_id: Number(msg.id) });
                     if (res.error) throw res.error;
+                    chatLiveBroadcast({ channel: chatActiveChannel, kind: 'change' });
                     div.remove();
                     chatForgetMessage(msg.id);
                     if (!chatIsAdmin && res.data && typeof res.data.deletes_remaining === 'number') {
@@ -9274,6 +9374,7 @@
                     presencePublish();
                     if (currentPage === 'chat' || currentPage === 'home') fetchOnlineUsers();
                     if (typeof chatNotifyPoll === 'function') chatNotifyPoll();
+                    if (currentPage === 'chat' && typeof chatLiveRefreshSoon === 'function') chatLiveRefreshSoon();
                 });
                 window.addEventListener('online', function() {
                     presenceDbRetryAt = 0;
@@ -9673,6 +9774,7 @@
                 }
                 var { error } = await sb.from('chat_messages').insert(payload);
                 if (error) throw error;
+                chatLiveBroadcast({ channel: payload.channel, kind: 'message' });
                 input.value = '';
                 chatClearReply();
                 chatClearUnread();
